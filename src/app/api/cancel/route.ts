@@ -1,44 +1,47 @@
 import { NextResponse } from "next/server";
+import { DASHBOARD_CODE, dashboard, dashboardConfigured } from "@/lib/dashboard-api";
 import { cashfreeConfigured } from "@/lib/cashfree-server";
-import { d1Configured } from "@/lib/d1";
-import { piiConfigured } from "@/lib/pii";
-import { cancelAndRefund, findBookingForGuest, previewCancellation } from "@/lib/cancellations";
-import { getRoom } from "@/lib/rooms";
 
 const NOT_FOUND = { ok: false, error: "We couldn't find a booking with that ID and mobile number. Please check both and try again." };
+
+type Lookup = {
+  booking: { code: string; status: string; confirmed: boolean; roomName: string; checkIn: string; checkOut: string; total: number };
+  cancel: { canCancel: boolean; daysBefore: number; percent: number; refund: number; alreadyCancelled: boolean; refundStatus: string | null };
+};
+type Cancelled = { refund: number; percent: number; refundStatus: "none" | "paid" | "processing" | "failed" | "awaiting_approval"; alreadyCancelled: boolean };
 
 /**
  * Guest cancellation. The guest proves it is their booking with the booking ID AND the mobile number used.
  *   action "preview": shows what they would be refunded today (nothing changes).
  *   action "confirm": cancels the booking and sends the refund.
- * The refund percentage is always worked out here from the dates; the browser can't choose it.
+ * Everything is decided by the dashboard from the dates; the browser can't choose the refund.
  */
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as { ref?: string; phone?: string; action?: string } | null;
-  const ref = body?.ref?.trim().toUpperCase() ?? "";
+  const code = body?.ref?.trim().toUpperCase() ?? "";
   const phone = body?.phone?.replace(/\D/g, "") ?? "";
   if (!body || (body.action !== "preview" && body.action !== "confirm")) return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
-  if (!cashfreeConfigured() || !d1Configured() || !piiConfigured()) {
+  if (!cashfreeConfigured() || !dashboardConfigured()) {
     return NextResponse.json({ ok: false, error: "Online cancellation is not available right now. Please call us." }, { status: 503 });
   }
+  if (!DASHBOARD_CODE.test(code) || !/^[6-9]\d{9}$/.test(phone)) return NextResponse.json(NOT_FOUND, { status: 404 });
 
-  try {
-    if (body.action === "preview") {
-      const b = await findBookingForGuest(ref, phone);
-      if (!b) return NextResponse.json(NOT_FOUND, { status: 404 });
-      const p = previewCancellation(b);
-      return NextResponse.json({ ok: true, ...p, roomName: getRoom(p.room)?.name.replace(/[[\]]/g, "") ?? p.room, ref });
-    }
+  if (body.action === "preview") {
+    const r = await dashboard<Lookup>("POST", "/api/public/cancel/lookup", { code, phone });
+    if (!r.ok) return r.status === 404 ? NextResponse.json(NOT_FOUND, { status: 404 }) : NextResponse.json({ ok: false, error: "Something went wrong. Please try again, or call us." }, { status: 502 });
+    const { booking: b, cancel: c } = r.data;
+    return NextResponse.json({
+      ok: true, ref: b.code, roomName: b.roomName, checkIn: b.checkIn, checkOut: b.checkOut, total: b.total,
+      status: b.status === "cancelled" ? "cancelled" : b.confirmed ? "paid" : "other",
+      daysBefore: c.daysBefore, canCancel: c.canCancel, percent: c.percent, refund: c.refund, refundStatus: c.refundStatus,
+    });
+  }
 
-    const r = await cancelAndRefund(ref, phone);
-    if (!r.ok) {
-      if (r.reason === "not_found") return NextResponse.json(NOT_FOUND, { status: 404 });
-      if (r.reason === "started") return NextResponse.json({ ok: false, error: "This stay has already started, so it can't be cancelled online. Please call us." }, { status: 409 });
-      return NextResponse.json({ ok: false, error: "This booking can't be cancelled online. Please call us." }, { status: 409 });
-    }
-    return NextResponse.json(r);
-  } catch (err) {
-    console.error(err);
+  const r = await dashboard<Cancelled>("POST", "/api/public/cancel", { code, phone });
+  if (!r.ok) {
+    if (r.status === 404) return NextResponse.json(NOT_FOUND, { status: 404 });
+    if (r.status === 409) return NextResponse.json({ ok: false, error: r.error }, { status: 409 });
     return NextResponse.json({ ok: false, error: "Something went wrong. Please try again, or call us." }, { status: 502 });
   }
+  return NextResponse.json({ ok: true, ...r.data });
 }

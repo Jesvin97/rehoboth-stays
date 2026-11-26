@@ -4,14 +4,12 @@ import { getRoom } from "@/lib/rooms";
 import { todayIST } from "@/lib/dates";
 import { bookingRef, isCheckoutRequest } from "@/lib/booking-schema";
 import { cashfreeConfigured, cashfreeEnv, createOrder } from "@/lib/cashfree-server";
-import { d1Configured } from "@/lib/d1";
-import { piiConfigured } from "@/lib/pii";
-import { attachOrder, cancelBooking, createPendingBooking } from "@/lib/bookings";
-import { site } from "@/lib/site";
+import { dashboard, dashboardConfigured } from "@/lib/dashboard-api";
+import { PRIVACY_VERSION, site } from "@/lib/site";
 
 /**
- * Starts a payment: recalculates the price on the server (the amount shown in the
- * browser is never trusted), holds the dates, and creates a Cashfree order for the FULL amount.
+ * Starts a payment. The dashboard works out the price and holds the dates in one step (the amount shown in the browser is
+ * never trusted), then a Cashfree order is created for the FULL amount, using the booking code as the order id.
  */
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -23,63 +21,62 @@ export async function POST(req: Request) {
   }
 
   const q = quote({
-    roomSlug: body.room,
-    plan: body.plan,
-    checkIn: body.checkIn,
-    checkOut: body.checkOut,
-    adults: body.adults,
-    children: body.children,
-    addOns: body.addOns,
-    coupon: body.coupon,
+    roomSlug: body.room, plan: body.plan, checkIn: body.checkIn, checkOut: body.checkOut,
+    adults: body.adults, children: body.children, addOns: body.addOns, coupon: body.coupon,
   });
   if (!q.ok) return NextResponse.json({ error: q.error }, { status: 400 });
-
-  const ref = bookingRef();
   const room = getRoom(body.room)!;
 
   // Demo mode (no Cashfree keys): nothing is saved and no money moves.
   if (!cashfreeConfigured()) {
+    const ref = bookingRef();
     return NextResponse.json({ mode: "mock", ref, orderId: `order_mock_${ref}`, amount: q.total });
   }
-
-  // Live payments must never run without the database and encryption key,
-  // or a paid stay could go unrecorded or guest data could be stored unprotected.
-  if (!d1Configured() || !piiConfigured()) {
-    console.error("Cashfree is live but the database or PII_ENCRYPTION_KEY is not configured.");
+  if (!dashboardConfigured()) {
+    console.error("Cashfree is live but the dashboard connection is not configured.");
     return NextResponse.json({ error: "Online booking is temporarily unavailable. Please call us to book." }, { status: 503 });
   }
 
-  // Hold the dates (atomic availability check + insert) before taking payment.
-  try {
-    const held = await createPendingBooking(ref, body, q.total);
-    if (!held) return NextResponse.json({ error: "Sorry, those dates were just taken. Please choose different dates." }, { status: 409 });
-  } catch (err) {
-    console.error(err);
+  // 1. Dashboard: price + hold the dates (409 if someone else has them).
+  const g = body.guest;
+  const hold = await dashboard<{ code: string; total: number }>("POST", "/api/public/holds", {
+    roomSlug: body.room, plan: body.plan, checkIn: body.checkIn, checkOut: body.checkOut, adults: body.adults, children: body.children,
+    services: body.addOns, coupon: body.coupon ?? undefined, consent: body.consent === true, noticeVersion: PRIVACY_VERSION,
+    guest: { name: g.name, phone: g.phone, email: g.email, bookingFor: g.bookingFor, otherName: g.otherName, otherPhone: g.otherPhone, gstin: g.gstin, company: g.company, requests: g.requests, message: g.message },
+  });
+  if (!hold.ok) {
+    if (hold.status === 409) return NextResponse.json({ error: "Sorry, those dates were just taken. Please choose different dates." }, { status: 409 });
+    if (hold.status >= 400 && hold.status < 500) return NextResponse.json({ error: hold.error }, { status: 400 });
     return NextResponse.json({ error: "We couldn't reserve your dates. Please try again in a moment." }, { status: 502 });
   }
+  const { code, total } = hold.data;
+  if (total !== q.total) console.error(`Price differs for ${code}: dashboard ${total}, website ${q.total}. The dashboard's price is charged.`);
 
+  // 2. Cashfree order for the dashboard's total; 3. tell the dashboard which order belongs to the hold.
+  const release = () => dashboard("POST", `/api/public/holds/${code}/release`, {});
   try {
-    const email = body.guest.email?.trim();
+    const email = g.email?.trim();
     const order = await createOrder({
-      orderId: ref,
-      amountRupees: q.total,
+      orderId: code,
+      amountRupees: total,
       customer: {
-        id: `guest_${ref.replace(/[^A-Za-z0-9]/g, "")}`,
-        phone: body.guest.phone,
-        name: body.guest.name.trim().slice(0, 100),
+        id: `guest_${code.replace(/[^A-Za-z0-9]/g, "")}`,
+        phone: g.phone,
+        name: g.name.trim().slice(0, 100),
         email: email && /^\S+@\S+\.\S+$/.test(email) ? email : undefined,
       },
       // Cashfree needs an https return address; the modal flow works without one (local testing).
-      returnUrl: site.url.startsWith("https://") ? `${site.url}/book/return?ref=${ref}` : undefined,
-      expiresInMinutes: 16, // shorter than the 25-minute date hold, so no payment can land after the hold ends
-      note: `${room.name}, ${body.checkIn} to ${body.checkOut}`,
+      returnUrl: site.url.startsWith("https://") ? `${site.url}/book/return?ref=${code}` : undefined,
+      expiresInMinutes: 16, // shorter than the dashboard's 25-minute hold, so no payment can land after the hold ends
+      note: `${room.name.replace(/[[\]]/g, "")}, ${body.checkIn} to ${body.checkOut}`,
     });
     if (!order.payment_session_id) throw new Error("Cashfree returned no payment session");
-    await attachOrder(ref, String(order.cf_order_id));
-    return NextResponse.json({ mode: "live", ref, paymentSessionId: order.payment_session_id, env: cashfreeEnv(), amount: q.total });
+    const attached = await dashboard("POST", `/api/public/holds/${code}/order`, { orderId: String(order.cf_order_id) });
+    if (!attached.ok) throw new Error("could not attach the order: " + attached.error);
+    return NextResponse.json({ mode: "live", ref: code, paymentSessionId: order.payment_session_id, env: cashfreeEnv(), amount: total });
   } catch (err) {
     console.error(err);
-    await cancelBooking(ref).catch(() => {});
+    await release();
     return NextResponse.json({ error: "We couldn't start the payment. Please try again in a moment." }, { status: 502 });
   }
 }

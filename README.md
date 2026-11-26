@@ -33,23 +33,24 @@ Everything in `[brackets]` is placeholder copy.
 - `src/lib/rooms.ts` — rooms, **nightly rates (sample values)**, capacity, extra-adult charge
 - `src/lib/pricing.ts` — add-ons, coupon codes, GST rate
 - `src/lib/content.ts` — hero captions, experiences, nearby places, reviews, FAQs, house rules
-- `src/lib/cancellation.ts` — refund rules (counted from booking date: 50% within 2 days, 25% until day 4, none from day 5)
+- `src/lib/cancellation.ts` — refund rules (days before check-in, for display: 16+ days 75% back, 3-15 days 50%, last 3 days none). The dashboard setting is the real rule.
 - Photos: replace the `<Photo>` placeholders with `next/image` once photos are in `public/photos/`
 
-## Payments (Cashfree) and database (Cloudflare D1)
+## Booking system: the dashboard
 
-1. Add `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` and `CASHFREE_ENV=sandbox` (test keys first), plus the `CF_*` database variables and `PII_ENCRYPTION_KEY` (see `.env.example`).
-2. `POST /api/pay/order` recalculates the price on the server, holds the dates in D1, and creates a Cashfree order for the full amount.
-3. The browser opens Cashfree's payment window. Afterwards `POST /api/pay/verify` asks Cashfree whether the order is paid; the browser is never trusted.
-4. The Cashfree webhook (`/api/pay/webhook`) and the return page (`/book/return`) confirm the same way, so a paid booking is saved even if the guest closes the tab.
-5. Guests cancel at `/book/cancel` (booking ID + mobile number). The refund % comes from `src/lib/cancellation.ts` (days before check-in) and is sent through Cashfree's refund API.
-6. Create the tables with `db/schema.sql` (existing databases: `db/migrations/`).
+The booking dashboard ("Homestay Desk", a separate project) owns rooms, prices, availability, bookings, payments and refunds. This website never touches a database: its server calls the dashboard through signed requests (`src/lib/dashboard-api.ts`; see the dashboard's `INTEGRATION.md`).
+
+1. Run the dashboard (for example on port 3002), then in it: `npm run db:migrate` and `npm run seed:catalog`.
+2. Website `.env.local`: `DASHBOARD_API_URL=http://localhost:3002` and `DASHBOARD_API_SECRET` (same value as the dashboard's `WEBSITE_API_SECRET`), plus `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENV=sandbox`.
+3. `POST /api/pay/order`: the dashboard prices the stay and holds the dates; the website creates a Cashfree order for that amount (order id = booking code).
+4. After the Cashfree window, `POST /api/pay/verify` asks Cashfree whether the order is paid and reports it to the dashboard; the webhook (`/api/pay/webhook`) and the return page (`/book/return`) do the same, so a paid booking is saved even if the guest closes the tab. The browser is never trusted.
+5. Guests cancel at `/book/cancel` (booking ID + mobile number). The dashboard decides the refund from the dates (`src/lib/cancellation.ts` only draws the policy on screen) and sends it through Cashfree.
+6. Without Cashfree keys the site runs in demo mode and saves nothing.
 
 ## Still needed
 
 - A real OTP provider (`api/otp/*`)
 - WhatsApp/email confirmations after payment
-- Processing refunds per the cancellation policy
 - The admin dashboard
 
 ## Deploy

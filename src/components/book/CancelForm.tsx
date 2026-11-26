@@ -48,7 +48,7 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
 
   async function lookUp(e: React.FormEvent) {
     e.preventDefault();
-    if (!/^RS-[0-9A-Z]{6}$/i.test(ref.trim())) return setError("Enter your booking ID, for example RS-AB12CD.");
+    if (!/^HS-\d{4}-[0-9A-F]{6}$/i.test(ref.trim())) return setError("Enter your booking ID, for example HS-2611-A1B2C3.");
     if (!isValidMobile(phone)) return setError("Enter the 10-digit mobile number you booked with.");
     const data = await call("preview");
     if (data) {
@@ -71,7 +71,9 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
           <>
             <p className="text-ink-soft">Refund: <strong>{inr(result.refund)}</strong> ({result.percent}% of what you paid; {100 - result.percent}% is kept as a cancellation charge).</p>
             <p className="text-ink-soft">
-              {result.refundStatus === "processed"
+              {result.refundStatus === "awaiting_approval"
+                ? "Your refund has been requested. Our team will approve it shortly and it will go back to your original payment method."
+                : result.refundStatus === "paid" || result.refundStatus === "processed"
                 ? "The refund has been sent to your original payment method. Banks usually show it within 5 to 7 working days."
                 : result.refundStatus === "failed"
                   ? `The refund could not be sent automatically. Please try this page again later or call us on ${site.phone} with booking ID ${ref.toUpperCase()}.`
@@ -91,7 +93,7 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
       <form onSubmit={lookUp} className="card gap-4">
         <label className="field-label">
           Booking ID
-          <input className={input} value={ref} onChange={(e) => setRef(e.target.value.toUpperCase().slice(0, 9))} placeholder="RS-AB12CD" autoComplete="off" />
+          <input className={input} value={ref} onChange={(e) => setRef(e.target.value.toUpperCase().slice(0, 14))} placeholder="HS-2611-A1B2C3" autoComplete="off" />
         </label>
         <label className="field-label">
           Mobile number

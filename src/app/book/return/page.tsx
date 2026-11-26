@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { CheckoutHeader } from "@/components/book/CheckoutHeader";
 import { confirmPayment } from "@/lib/payments";
 import { cashfreeConfigured } from "@/lib/cashfree-server";
-import { d1Configured } from "@/lib/d1";
+import { DASHBOARD_CODE, dashboardConfigured } from "@/lib/dashboard-api";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Confirming your payment", robots: { index: false } };
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function ReturnPage({ searchParams }: { searchParams: Promise<{ ref?: string | string[] }> }) {
   const sp = await searchParams;
   const ref = (Array.isArray(sp.ref) ? sp.ref[0] : sp.ref) ?? "";
-  if (!/^RS-[0-9A-Z]{6}$/.test(ref) || !cashfreeConfigured() || !d1Configured()) redirect("/");
+  if (!DASHBOARD_CODE.test(ref) || !cashfreeConfigured() || !dashboardConfigured()) redirect("/");
 
   const result = await confirmPayment(ref).catch(() => "failed" as const);
   if (result === "paid") redirect(`/book/confirmed?ref=${ref}`);

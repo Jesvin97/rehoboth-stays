@@ -67,7 +67,7 @@ export default function PoliciesPage() {
           </ul>
           <h3 className="font-display text-xl font-medium">Who we share it with</h3>
           <p className="text-ink-soft">
-            Cashfree processes your payment; card and UPI details go to Cashfree and are never stored by us. Your booking details are stored with our database and hosting providers (Cloudflare and Vercel), who handle them only for us. Phone, email, name and GST details are encrypted before they are stored. We do not sell your data.
+            Cashfree processes your payment; card and UPI details go to Cashfree and are never stored by us. Your booking details are kept in our booking system, run for us by our hosting providers (Cloudflare and Vercel), who handle them only on our behalf. We do not sell your data.
           </p>
           <h3 className="font-display text-xl font-medium">How long we keep it</h3>
           <p className="text-ink-soft">

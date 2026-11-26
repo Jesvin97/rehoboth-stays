@@ -6,6 +6,7 @@ import crypto from "node:crypto";
  * Set CASHFREE_APP_ID and CASHFREE_SECRET_KEY (test keys first), and CASHFREE_ENV
  * to "production" only when going live; it defaults to "sandbox".
  * Without keys the site runs in "mock" mode so the flow can be demoed end to end.
+ * The website creates orders and checks payments; REFUNDS are sent by the dashboard.
  */
 const API_VERSION = "2023-08-01";
 
@@ -17,7 +18,8 @@ export function cashfreeEnv(): "sandbox" | "production" {
   return process.env.CASHFREE_ENV === "production" ? "production" : "sandbox";
 }
 
-const base = () => (cashfreeEnv() === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg");
+// CASHFREE_API_BASE points tests at a stand-in server.
+const base = () => process.env.CASHFREE_API_BASE || (cashfreeEnv() === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg");
 
 async function cf<T>(path: string, init?: { method: "POST"; body: unknown }): Promise<T> {
   const res = await fetch(base() + path, {
@@ -84,20 +86,6 @@ export async function getPaidPaymentId(orderId: string): Promise<string | null> 
   const list = await cf<{ cf_payment_id: number | string; payment_status: string }[]>(`/orders/${encodeURIComponent(orderId)}/payments`);
   const ok = Array.isArray(list) ? list.find((x) => x.payment_status === "SUCCESS") : null;
   return ok ? String(ok.cf_payment_id) : null;
-}
-
-export type CashfreeRefund = { refund_id?: string; cf_refund_id?: number | string; refund_status?: string; refund_amount?: number };
-
-/** Starts a refund to the guest's original payment method. `refundId` must be unique per refund; reusing it is safe. */
-export function createRefund(p: { orderId: string; refundId: string; amountRupees: number; note: string }) {
-  return cf<CashfreeRefund>(`/orders/${encodeURIComponent(p.orderId)}/refunds`, {
-    method: "POST",
-    body: { refund_amount: p.amountRupees, refund_id: p.refundId, refund_note: p.note.slice(0, 100), refund_speed: "STANDARD" },
-  });
-}
-
-export function getRefund(orderId: string, refundId: string) {
-  return cf<CashfreeRefund>(`/orders/${encodeURIComponent(orderId)}/refunds/${encodeURIComponent(refundId)}`);
 }
 
 /** Cashfree signs `timestamp + rawBody` with your secret key (HMAC-SHA256, base64). */

@@ -11,8 +11,9 @@ import { todayIST } from "@/lib/dates";
 import { site } from "@/lib/site";
 import type { SearchParams } from "@/lib/booking-params";
 import { cashfreeConfigured } from "@/lib/cashfree-server";
-import { d1Configured } from "@/lib/d1";
-import { getBooking } from "@/lib/bookings";
+import { DASHBOARD_CODE, dashboard, dashboardConfigured } from "@/lib/dashboard-api";
+
+type Booked = { confirmed: boolean; roomSlug: string | null; checkIn: string; checkOut: string; adults: number; children: number; total: number; plan: string; guestFirstName: string; phoneLast4: string; provider: { paymentId: string | null } };
 
 export const metadata: Metadata = {
   title: "Booking confirmed",
@@ -28,22 +29,23 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export default async function ConfirmedPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const ref = one(sp.ref);
-  const live = cashfreeConfigured() && d1Configured();
-  const saved = live && ref ? await getBooking(ref).catch(() => null) : null;
-  if (live && saved?.status !== "paid") redirect("/");
+  const live = cashfreeConfigured() && dashboardConfigured();
+  const saved = live && DASHBOARD_CODE.test(ref) ? await dashboard<{ booking: Booked }>("GET", `/api/public/bookings/${ref}`) : null;
+  const booking = saved?.ok ? saved.data.booking : null;
+  if (live && !booking?.confirmed) redirect("/");
 
-  const room = getRoom(saved?.room ?? one(sp.room));
+  const room = getRoom(booking?.roomSlug ?? one(sp.room));
   if (!room || !ref) redirect("/");
 
-  const checkIn = saved?.check_in ?? one(sp.in);
-  const checkOut = saved?.check_out ?? one(sp.out);
-  const adults = saved?.adults ?? (Number(one(sp.adults)) || 1);
-  const children = saved?.children ?? (Number(one(sp.children)) || 0);
-  const total = saved?.total ?? (Number(one(sp.total)) || 0);
-  const plan = plans.find((p) => p.id === (saved?.plan ?? one(sp.plan))) ?? plans[0];
+  const checkIn = booking?.checkIn ?? one(sp.in);
+  const checkOut = booking?.checkOut ?? one(sp.out);
+  const adults = booking?.adults ?? (Number(one(sp.adults)) || 1);
+  const children = booking?.children ?? (Number(one(sp.children)) || 0);
+  const total = booking?.total ?? (Number(one(sp.total)) || 0);
+  const plan = plans.find((p) => p.id === (booking?.plan ?? one(sp.plan))) ?? plans[0];
   const guests = `${adults} ${adults === 1 ? "adult" : "adults"}${children ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}`;
-  const firstName = (saved?.guest_name ?? one(sp.name)).trim().split(" ")[0] || "friend";
-  const phone = saved?.phone ?? one(sp.phone);
+  const firstName = (booking?.guestFirstName ?? one(sp.name)).trim().split(" ")[0] || "friend";
+  const phone = booking ? (booking.phoneLast4 ? `XXXXXX${booking.phoneLast4}` : "") : one(sp.phone);
 
   return (
     <>
@@ -70,7 +72,7 @@ export default async function ConfirmedPage({ searchParams }: { searchParams: Pr
               <div><dt className="text-[13px] text-muted">Check-in</dt><dd className="font-semibold">{formatShort(checkIn)}</dd><dd className="text-[13px] text-muted">from {site.checkInTime}</dd></div>
               <div><dt className="text-[13px] text-muted">Check-out</dt><dd className="font-semibold">{formatShort(checkOut)}</dd><dd className="text-[13px] text-muted">by {site.checkOutTime}</dd></div>
               <div><dt className="text-[13px] text-muted">Guests</dt><dd className="font-semibold">{guests}</dd></div>
-              <div><dt className="text-[13px] text-muted">Paid in full</dt><dd className="font-semibold">{inr(total)}</dd><dd className="break-all text-[13px] text-muted">{saved?.provider_payment_id ?? one(sp.pay)}</dd></div>
+              <div><dt className="text-[13px] text-muted">Paid in full</dt><dd className="font-semibold">{inr(total)}</dd><dd className="break-all text-[13px] text-muted">{booking?.provider.paymentId ?? one(sp.pay)}</dd></div>
             </dl>
             <p className="border-t border-line-soft pt-3 text-sm text-muted">
               Need to cancel? If you cancel today: {refundLabel(refundPercent(checkIn, todayIST()))}. The earlier you cancel, the more you get back.{" "}
