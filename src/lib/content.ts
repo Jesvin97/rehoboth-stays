@@ -54,12 +54,63 @@ export const experiences = [
   },
 ];
 
-export const places = [
-  { name: "[Waterfall]", time: "[20 min]", note: "[Best after the monsoon]" },
-  { name: "[Wildlife sanctuary]", time: "[45 min]", note: "[Jeep safari, book a day ahead]" },
-  { name: "[Temple / heritage site]", time: "[30 min]", note: "[Dress code applies]" },
-  { name: "[Viewpoint / trek]", time: "[1 hr]", note: "[Start by 6 am for the view]" },
-  { name: "[Airport / railway station]", time: "[1 hr 15 min]", note: "[Pickup available on request]" },
+/**
+ * Places to visit, grouped by the direction you travel from the home.
+ * Drive times are not included yet; add `time` to a place when known.
+ */
+export const placeGroups: { direction: string; places: { name: string; time?: string }[] }[] = [
+  {
+    direction: "Mattupetty",
+    places: [
+      { name: "Forest Flower Garden" },
+      { name: "Photo Point" },
+      { name: "Elephant Park" },
+      { name: "Mattupetty Dam & Boating" },
+      { name: "Elephant Arrival Spot" },
+      { name: "Film Shooting Point" },
+      { name: "Echo Point" },
+      { name: "Kundale Lake" },
+      { name: "Top Station View" },
+    ],
+  },
+  {
+    direction: "Coimbatore",
+    places: [
+      { name: "Tea Museum (Nullathanni Road)" },
+      { name: "Nyayamakad Waterfalls View" },
+      { name: "Eravikulam National Park (Rajamala)" },
+      { name: "Lakkam Waterfalls" },
+      { name: "Sandalwood & Bamboo Forest" },
+      { name: "Muniyara" },
+      { name: "Thoovanam Waterfalls View" },
+      { name: "Green Valley View" },
+      { name: "Chinnar Wildlife Sanctuary" },
+    ],
+  },
+  {
+    direction: "Cochin",
+    places: [
+      { name: "Blossom Park" },
+      { name: "Pothamedu View Point" },
+      { name: "Attukkad Waterfalls" },
+      { name: "Sunset Point" },
+      { name: "Dream Land & Wonder Valley" },
+      { name: "Chenkulam Dam" },
+      { name: "Spice Garden" },
+      { name: "Kallar Waterfalls" },
+    ],
+  },
+  {
+    direction: "Thekkady",
+    places: [
+      { name: "Botanical Garden" },
+      { name: "Lockhart Gap & Rock Cave" },
+      { name: "Power House Waterfalls" },
+      { name: "Resort Village View" },
+      { name: "Anayirangal Dam View" },
+      { name: "Spice & Tea Garden Plantation Visit" },
+    ],
+  },
 ];
 
 export const reviews = [
