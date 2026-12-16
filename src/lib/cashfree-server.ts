@@ -13,6 +13,17 @@ export function cashfreeConfigured() {
   return Boolean(process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY);
 }
 
+/**
+ * Demo ("mock") payments only run on local machines and Vercel preview deployments.
+ * On the live site they are refused, so a missing key can never show a fake "booking confirmed".
+ * To keep the demo running on production on purpose, set ALLOW_MOCK_PAYMENTS=1.
+ */
+export function mockPaymentsAllowed() {
+  if (process.env.ALLOW_MOCK_PAYMENTS === "1") return true;
+  const live = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : process.env.NODE_ENV === "production";
+  return !live;
+}
+
 export function cashfreeEnv(): "sandbox" | "production" {
   return process.env.CASHFREE_ENV === "production" ? "production" : "sandbox";
 }

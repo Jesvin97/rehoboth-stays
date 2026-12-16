@@ -6,6 +6,7 @@ import { formatShort } from "@/lib/dates";
 import { inr } from "@/lib/pricing";
 import { site } from "@/lib/site";
 import { cleanPhone, isValidMobile } from "@/lib/phone";
+import { REF_RE } from "@/lib/booking-schema";
 import { RefundTimeline } from "../ui/RefundTimeline";
 
 type Preview = {
@@ -48,7 +49,7 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
 
   async function lookUp(e: React.FormEvent) {
     e.preventDefault();
-    if (!/^RS-[0-9A-Z]{6}$/i.test(ref.trim())) return setError("Enter your booking ID, for example RS-AB12CD.");
+    if (!REF_RE.test(ref.trim().toUpperCase())) return setError("Enter your booking ID, for example RS-AB12CD34.");
     if (!isValidMobile(phone)) return setError("Enter the 10-digit mobile number you booked with.");
     const data = await call("preview");
     if (data) {
@@ -91,7 +92,7 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
       <form onSubmit={lookUp} className="card gap-4">
         <label className="field-label">
           Booking ID
-          <input className={input} value={ref} onChange={(e) => setRef(e.target.value.toUpperCase().slice(0, 9))} placeholder="RS-AB12CD" autoComplete="off" />
+          <input className={input} value={ref} onChange={(e) => setRef(e.target.value.toUpperCase().slice(0, 11))} placeholder="RS-AB12CD34" autoComplete="off" />
         </label>
         <label className="field-label">
           Mobile number

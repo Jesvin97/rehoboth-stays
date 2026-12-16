@@ -3,6 +3,7 @@ import { cashfreeConfigured, verifyWebhookSignature } from "@/lib/cashfree-serve
 import { d1Configured } from "@/lib/d1";
 import { confirmPayment } from "@/lib/payments";
 import { processRefund } from "@/lib/cancellations";
+import { REF_RE } from "@/lib/booking-schema";
 
 /**
  * Cashfree webhook. In the Cashfree dashboard (Developers > Webhooks) add
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   // Refund status updates: read the real status from Cashfree again rather than trusting the body.
   if (event.type === "REFUND_STATUS_WEBHOOK") {
     const refundRef = event.data?.refund?.order_id ?? event.data?.order?.order_id;
-    if (refundRef && /^RS-[0-9A-Z]{6}$/.test(refundRef)) {
+    if (refundRef && REF_RE.test(refundRef)) {
       try {
         await processRefund(refundRef);
       } catch (err) {
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
   }
 
   const ref = event.data?.order?.order_id;
-  if (event.type !== "PAYMENT_SUCCESS_WEBHOOK" || !ref || !/^RS-[0-9A-Z]{6}$/.test(ref)) {
+  if (event.type !== "PAYMENT_SUCCESS_WEBHOOK" || !ref || !REF_RE.test(ref)) {
     return NextResponse.json({ ok: true, ignored: true });
   }
 

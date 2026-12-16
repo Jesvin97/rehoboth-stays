@@ -3,7 +3,8 @@ import { quote } from "@/lib/pricing";
 import { getRoom } from "@/lib/rooms";
 import { todayIST } from "@/lib/dates";
 import { bookingRef, isCheckoutRequest } from "@/lib/booking-schema";
-import { cashfreeConfigured, cashfreeEnv, createOrder } from "@/lib/cashfree-server";
+import { cashfreeConfigured, cashfreeEnv, createOrder, mockPaymentsAllowed } from "@/lib/cashfree-server";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { d1Configured } from "@/lib/d1";
 import { piiConfigured } from "@/lib/pii";
 import { attachOrder, cancelBooking, createPendingBooking } from "@/lib/bookings";
@@ -14,10 +15,17 @@ import { site } from "@/lib/site";
  * browser is never trusted), holds the dates, and creates a Cashfree order for the FULL amount.
  */
 export async function POST(req: Request) {
+  // Each attempt can hold dates for 25 minutes, so limit how fast one person can start them.
+  const ip = clientIp(req);
+  const limitedIp = await rateLimit([{ name: "order-ip", max: 8, windowSec: 600, key: ip }]);
+  if (limitedIp) return limitedIp;
+
   const body = await req.json().catch(() => null);
   if (!isCheckoutRequest(body)) {
     return NextResponse.json({ error: "Please check your details and try again." }, { status: 400 });
   }
+  const limitedPhone = await rateLimit([{ name: "order-phone", max: 4, windowSec: 600, key: body.guest.phone }]);
+  if (limitedPhone) return limitedPhone;
   if (body.checkIn < todayIST()) {
     return NextResponse.json({ error: "Check-in can't be in the past." }, { status: 400 });
   }
@@ -37,8 +45,12 @@ export async function POST(req: Request) {
   const ref = bookingRef();
   const room = getRoom(body.room)!;
 
-  // Demo mode (no Cashfree keys): nothing is saved and no money moves.
+  // Demo mode (no Cashfree keys): nothing is saved and no money moves. Refused on the live site.
   if (!cashfreeConfigured()) {
+    if (!mockPaymentsAllowed()) {
+      console.error("Cashfree keys are missing on the live site; refusing to run demo payments.");
+      return NextResponse.json({ error: "Online booking is temporarily unavailable. Please call us to book." }, { status: 503 });
+    }
     return NextResponse.json({ mode: "mock", ref, orderId: `order_mock_${ref}`, amount: q.total });
   }
 
