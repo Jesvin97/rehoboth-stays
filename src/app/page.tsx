@@ -37,7 +37,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="group row-span-2 overflow-hidden"><Photo label="Hosts on the verandah" className="h-full min-h-[420px]" zoom /></div>
               <div className="group overflow-hidden"><Photo label="Kitchen" className="h-[202px]" zoom /></div>
-              <div className="group overflow-hidden"><Photo label="House exterior" className="h-[202px]" zoom /></div>
+              <div className="group overflow-hidden"><Photo label="Red-roofed homestay with a flower-lined courtyard" src="/photos/homestay-front-carport.jpg" className="h-[202px]" zoom /></div>
             </div>
             <div className="flex flex-col gap-5">
               <p className="font-display text-[clamp(26px,2.6vw,34px)] font-medium italic leading-snug text-ink">
@@ -130,10 +130,15 @@ export default function HomePage() {
       </section>
 
       {/* Gallery */}
-      <section aria-label="Gallery" className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
-        {["Instagram 1", "Instagram 2", "Instagram 3", "Instagram 4", "Instagram 5"].map((l, i) => (
-          <div key={l} className={`group overflow-hidden ${i === 4 ? "max-lg:hidden" : ""}`}>
-            <Photo label={l} className="aspect-square" zoom />
+      <section aria-label="Gallery" className="grid grid-cols-2 gap-1 lg:grid-cols-4">
+        {[
+          { src: "/photos/homestay-front-carport.jpg", label: "Front of the homestay with the carport and red-tiled path" },
+          { src: "/photos/garden-salvia-uruli.jpg", label: "Red salvia flower bed beside a brass uruli" },
+          { src: "/photos/garden-hibiscus-bed.jpg", label: "Hibiscus and impatiens in the garden bed" },
+          { src: "/photos/courtyard-red-path.jpg", label: "Red courtyard path and round garden table" },
+        ].map((g) => (
+          <div key={g.src} className="group overflow-hidden">
+            <Photo label={g.label} src={g.src} className="aspect-square" sizes="(max-width: 1024px) 50vw, 25vw" zoom />
           </div>
         ))}
       </section>
