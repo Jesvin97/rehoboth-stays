@@ -3,6 +3,7 @@ import { d1Configured } from "@/lib/d1";
 import { getBookedRanges, getUnavailableRooms } from "@/lib/bookings";
 import { nightsBetween, parseISO, todayIST } from "@/lib/dates";
 import { getRoom, rooms } from "@/lib/rooms";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /**
  * Public availability, with no guest details.
@@ -14,6 +15,8 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
 export async function GET(req: Request) {
+  const limited = await rateLimit([{ name: "availability-ip", max: 120, windowSec: 60, key: clientIp(req), memoryOnly: true }]);
+  if (limited) return limited;
   const url = new URL(req.url);
   // Without the database (demo mode) everything shows as free.
   if (!d1Configured()) return NextResponse.json({ unavailable: [], booked: [] }, { headers: NO_STORE });

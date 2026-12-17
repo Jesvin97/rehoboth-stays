@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { cashfreeConfigured } from "@/lib/cashfree-server";
+import { cashfreeConfigured, mockPaymentsAllowed } from "@/lib/cashfree-server";
 import { confirmPayment } from "@/lib/payments";
+import { REF_RE } from "@/lib/booking-schema";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /**
  * Called by the browser after the Cashfree window closes. The browser's word is never
@@ -9,12 +11,15 @@ import { confirmPayment } from "@/lib/payments";
  * saved even if the guest closes the tab.
  */
 export async function POST(req: Request) {
+  const limited = await rateLimit([{ name: "pay-verify-ip", max: 60, windowSec: 600, key: clientIp(req) }]);
+  if (limited) return limited;
   const body = (await req.json().catch(() => null)) as { ref?: string; mockOrderId?: string } | null;
-  if (!body?.ref || !/^RS-[0-9A-Z]{6}$/.test(body.ref)) {
+  if (!body?.ref || !REF_RE.test(body.ref)) {
     return NextResponse.json({ ok: false, error: "Missing payment details." }, { status: 400 });
   }
 
   if (!cashfreeConfigured()) {
+    if (!mockPaymentsAllowed()) return NextResponse.json({ ok: false, error: "Online booking is temporarily unavailable." }, { status: 503 });
     // Demo mode (no keys): accept only the mock order created for this ref.
     const ok = body.mockOrderId === `order_mock_${body.ref}`;
     return NextResponse.json({ ok, mode: "mock" }, { status: ok ? 200 : 400 });

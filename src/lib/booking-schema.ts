@@ -48,7 +48,17 @@ export function isCheckoutRequest(x: unknown): x is CheckoutRequest {
   );
 }
 
+/** Booking IDs: "RS-" + 8 characters. Older bookings have 6, so both lengths are accepted. */
+export const REF_RE = /^RS-[0-9A-Z]{6,8}$/;
+
+/** A booking ID from the platform's secure random generator (not Math.random). */
 export function bookingRef() {
-  const n = Math.floor(Math.random() * 36 ** 6).toString(36).toUpperCase().padStart(6, "0");
-  return `RS-${n}`;
+  const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let out = "";
+  while (out.length < 8) {
+    for (const b of globalThis.crypto.getRandomValues(new Uint8Array(16))) {
+      if (b < 252 && out.length < 8) out += chars[b % 36]; // 252 = 7 x 36: no modulo bias
+    }
+  }
+  return `RS-${out}`;
 }

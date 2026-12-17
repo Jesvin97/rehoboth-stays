@@ -4,8 +4,9 @@ import { claimCancellation, getBooking, setRefundStatus, type BookingRow } from 
 import { canCancelOnline, daysBeforeCheckIn, refundAmount, refundPercent } from "./cancellation";
 import { todayIST } from "./dates";
 import crypto from "node:crypto";
+import { REF_RE } from "./booking-schema";
 
-const REF = /^RS-[0-9A-Z]{6}$/;
+const REF = REF_RE;
 
 function mapRefundStatus(s: string | undefined): "processed" | "processing" | "failed" {
   if (s === "SUCCESS") return "processed";
