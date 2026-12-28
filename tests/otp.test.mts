@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-process.env.BREVO_API_KEY = "t"; process.env.OTP_FROM = "a@b.in"; process.env.OTP_SECRET = "x".repeat(40);
+process.env.RESEND_API_KEY = "t"; process.env.OTP_FROM = "a@b.in"; process.env.OTP_SECRET = "x".repeat(40);
 const { checkCode, tokenValid, otpEnabled } = await import("../src/lib/otp");
 
 test("code check: wrong code fails, 5 tries lock, token is bound to the email", () => {

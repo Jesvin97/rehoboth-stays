@@ -459,6 +459,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
               <div role="alert" className="animate-fade-up rounded-[3px] bg-error-bg px-3.5 py-3 text-sm text-error-ink">Almost there, still needed: {missing.join(", ")}.</div>
             ) : null}
             {payError ? <div role="alert" className="animate-fade-up rounded-[3px] bg-error-bg px-3.5 py-3 text-sm text-error-ink">{payError}</div> : null}
+            <p className="text-sm text-muted">Your booking is confirmed once you pay here. We never ask for payment over WhatsApp, phone or email, so pay only on this page.</p>
             <button type="button" onClick={pay} disabled={paying} className="btn-primary min-h-14 rounded-xl text-[17px]">
               {paying ? "Opening Cashfree…" : `Pay ${q ? inr(q.total) : ""} securely with Cashfree`}
             </button>

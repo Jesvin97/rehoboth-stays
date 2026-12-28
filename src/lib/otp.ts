@@ -2,11 +2,11 @@ import crypto from "node:crypto";
 
 /**
  * Email OTP with no database: the 6-digit code is an HMAC of the email and a 10-minute window, and a successful check returns a
- * signed token the payment route requires. Off (checkout works without it) until BREVO_API_KEY, OTP_FROM and OTP_SECRET are set. Mail goes out through Brevo (free plan: 300 emails a day).
+ * signed token the payment route requires. Off (checkout works without it) until RESEND_API_KEY, OTP_FROM and OTP_SECRET are set. Mail goes out through Resend (free plan: 100 a day, 3,000 a month, no card needed).
  * shortcut: attempt and send limits live in memory, so they hold per server instance only; add a shared store or Cloudflare rate limiting if abused.
  */
-const { BREVO_API_KEY, OTP_FROM, OTP_SECRET } = process.env;
-export const otpEnabled = () => Boolean(BREVO_API_KEY && OTP_FROM && OTP_SECRET && OTP_SECRET.length >= 32);
+const { RESEND_API_KEY, OTP_FROM, OTP_SECRET } = process.env;
+export const otpEnabled = () => Boolean(RESEND_API_KEY && OTP_FROM && OTP_SECRET && OTP_SECRET.length >= 32);
 
 const mac = (s: string) => crypto.createHmac("sha256", OTP_SECRET ?? "").update(s).digest();
 const code = (id: string, win: number) => String(mac(`otp:${id}:${win}`).readUInt32BE(0) % 1_000_000).padStart(6, "0");
@@ -17,7 +17,7 @@ const same = (a: string, b: string) => a.length === b.length && crypto.timingSaf
 const sends = new Map<string, number[]>();
 const tries = new Map<string, number>();
 let day = { d: "", n: 0 };
-const DAILY_CAP = Number(process.env.OTP_DAILY_CAP ?? 100); // under Brevo's free 300 a day; see the shortcut note above
+const DAILY_CAP = Number(process.env.OTP_DAILY_CAP ?? 100); // at Resend's free 100 a day; see the shortcut note above
 
 export async function sendCode(email: string): Promise<{ ok: boolean; error?: string }> {
   const now = Date.now();
@@ -27,14 +27,14 @@ export async function sendCode(email: string): Promise<{ ok: boolean; error?: st
   if (recent.length >= 3) return { ok: false, error: "Too many codes requested. Please try again in an hour or call us." };
   if (day.n >= DAILY_CAP) return { ok: false, error: "Verification is busy right now. Please call us to book." };
   const c = code(email, Math.floor(now / WINDOW));
-  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+  const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { "api-key": BREVO_API_KEY ?? "", "Content-Type": "application/json", Accept: "application/json" },
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      sender: { email: OTP_FROM, name: "Ambattu Rehoboth Stays" },
-      to: [{ email }],
+      from: `Ambattu Rehoboth Stays <${OTP_FROM}>`,
+      to: [email],
       subject: `Your verification code: ${c}`,
-      textContent: `Your code is ${c}. It works for 10 minutes. If you did not ask for it, ignore this email.`,
+      text: `Your code is ${c}. It works for 10 minutes. If you did not ask for it, ignore this email.`,
     }),
   }).catch(() => null);
   if (!r?.ok) return { ok: false, error: "Couldn't send the email. Check the address and try again." };
