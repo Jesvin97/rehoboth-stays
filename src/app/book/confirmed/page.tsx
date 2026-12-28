@@ -6,7 +6,8 @@ import { Photo } from "@/components/ui/Photo";
 import { getRoom } from "@/lib/rooms";
 import { inr } from "@/lib/pricing";
 import { formatShort } from "@/lib/dates";
-import { refundLabel, refundPercent } from "@/lib/cancellation";
+import { refundLabel, refundPercent, tiersFrom } from "@/lib/cancellation";
+import { getCatalog } from "@/lib/catalog";
 import { todayIST } from "@/lib/dates";
 import { site } from "@/lib/site";
 import type { SearchParams } from "@/lib/booking-params";
@@ -74,7 +75,7 @@ export default async function ConfirmedPage({ searchParams }: { searchParams: Pr
               <div><dt className="text-[13px] text-muted">Paid in full</dt><dd className="font-semibold">{inr(total)}</dd><dd className="break-all text-[13px] text-muted">{booking?.provider.paymentId ?? one(sp.pay)}</dd></div>
             </dl>
             <p className="border-t border-line-soft pt-3 text-sm text-muted">
-              Need to cancel? If you cancel today: {refundLabel(refundPercent(checkIn, todayIST()))}. The earlier you cancel, the more you get back.{" "}
+              Need to cancel? If you cancel today: {refundLabel(refundPercent(checkIn, todayIST(), tiersFrom((await getCatalog()).cancellation)))}. The earlier you cancel, the more you get back.{" "}
               <Link href={`/book/cancel?ref=${ref}`} className="font-semibold">Cancel or see refund details</Link>.
             </p>
           </div>

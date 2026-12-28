@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { houseRules } from "@/lib/content";
-import { refundTiers } from "@/lib/cancellation";
+import { tiersFrom } from "@/lib/cancellation";
+import { getCatalog } from "@/lib/catalog";
 import { site, PRIVACY_VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -10,7 +11,11 @@ export const metadata: Metadata = {
   description: "Cancellation policy, house rules and privacy at Ambattu Rehoboth Stays.",
 };
 
-export default function PoliciesPage() {
+export const dynamic = "force-dynamic"; // reads the owner's refund policy from the dashboard
+
+export default async function PoliciesPage() {
+  const catalog = await getCatalog();
+  const refundTiers = tiersFrom(catalog.cancellation);
   return (
     <SiteShell>
       <div className="mx-auto flex max-w-[820px] flex-col gap-14 px-4 py-16 sm:px-6">
@@ -21,7 +26,7 @@ export default function PoliciesPage() {
           <p className="text-ink-soft">
             The full amount is paid online at the time of booking through Cashfree. Nothing is due at check-in.
           </p>
-          <p className="text-ink-soft">The dates you book are held for you and shown as booked to everyone else, so a cancellation costs the homestay income. The earlier you cancel, the less is kept as a cancellation charge. Percentages are of the total you paid, GST included.</p>
+          <p className="text-ink-soft">The dates you book are held for you and shown as booked to everyone else, so a cancellation costs the homestay income. The earlier you cancel, the less is kept as a cancellation charge. Percentages are of the total you paid, GST included.{catalog.gatewayFeePct > 0 ? ` The payment gateway fee (${catalog.gatewayFeePct}% of the amount you paid) is deducted from any refund.` : ""}</p>
           <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full min-w-[420px] text-left">
               <thead className="bg-mist text-sm">
@@ -43,7 +48,7 @@ export default function PoliciesPage() {
             Cancel online any time before check-in at <Link href="/book/cancel">Cancel a booking</Link> with your booking ID and mobile number. You will see your exact refund before you confirm. If you book dates that someone else booked while you were paying, you are refunded in full automatically.
           </p>
           <p className="text-sm text-muted">
-            Refunds go back to the original payment method through Cashfree within 5 to 7 working days. Questions? Call {site.phone} with your booking ID. Times are in IST.
+            Each refund is approved by the homestay, then goes back to the original payment method through Cashfree within 5 to 7 working days. Questions? Call {site.phone} with your booking ID. Times are in IST.
           </p>
         </section>
 

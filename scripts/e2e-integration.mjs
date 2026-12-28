@@ -87,7 +87,7 @@ try {
   const common = { CASHFREE_APP_ID: CF_APP, CASHFREE_SECRET_KEY: CF_SECRET, CASHFREE_ENV: "sandbox", CASHFREE_API_BASE: `http://127.0.0.1:${CF}` };
   const dashEnv = { ...common, DATABASE_FILE: dbFile, WEBSITE_API_SECRET: SECRET, SESSION_SECRET: crypto.randomBytes(32).toString("hex"), DATA_KEY: crypto.randomBytes(32).toString("hex"), MFA_REQUIRED: "false", SQLITE_DRIVER: "node", NODE_ENV: "development", APP_TIMEZONE: IST };
   execFileSync("node", [path.join(dashboardDir, "node_modules/tsx/dist/cli.mjs"), "scripts/seed-catalog.ts"], { cwd: dashboardDir, env: { ...process.env, ...dashEnv }, stdio: "pipe" });
-  { const d = new DatabaseSync(dbFile); d.prepare("INSERT INTO settings(key,value) VALUES('auto_refund_online','1') ON CONFLICT(key) DO UPDATE SET value='1'").run(); d.close(); }
+  { const d = new DatabaseSync(dbFile); d.prepare("INSERT INTO services(code,name,category,price,unit,included,active) VALUES ('pickup','Airport pickup','Add-on',1800,'one way',0,1)").run(); d.prepare("INSERT INTO settings(key,value) VALUES('gateway_fee_pct','0') ON CONFLICT(key) DO UPDATE SET value='0'").run(); d.prepare("INSERT INTO settings(key,value) VALUES('auto_refund_online','1') ON CONFLICT(key) DO UPDATE SET value='1'").run(); d.close(); }
   const next = (dir) => path.join(dir, "node_modules/next/dist/bin/next");
   start("dashboard", "node", [next(dashboardDir), "dev", "-p", String(DASH)], dashboardDir, dashEnv);
   start("website", "node", [next(websiteDir), "dev", "-p", String(WEB)], websiteDir, {
@@ -106,6 +106,12 @@ try {
   r = await web("GET", "/api/availability");
   check("'from' prices come from the dashboard, and the whole home is the sum of the three rooms (3,000 + 2,500 + 2,500)", r.json?.rates?.["room-1"] === 3000 && r.json?.rates?.["whole-home"] === 8000, JSON.stringify(r.json));
   setRate(2500);
+  { const d = new DatabaseSync(dbFile); d.prepare("UPDATE settings SET value='2' WHERE key='gateway_fee_pct'").run(); d.close(); }
+  r = await web("GET", "/api/catalog");
+  check("add-ons, gateway fee and refund tiers come from the dashboard (no add-on is typed into the website)", r.json?.services?.some((x) => x.code === "pickup" && x.price === 1800) && r.json?.gatewayFeePct === 2 && r.json?.cancellation?.[0]?.refundPct === 75, JSON.stringify(r.json));
+  r = await web("GET", "/policies");
+  check("the policies page states the gateway-fee deduction from the dashboard setting", /gateway fee \(2%/.test(String(r.text ?? r.body ?? "")), String(r.status));
+  { const d = new DatabaseSync(dbFile); d.prepare("UPDATE settings SET value='0' WHERE key='gateway_fee_pct'").run(); d.close(); }
 
   // ===== 2. start a payment: the dashboard prices and holds the dates =====
   const o1 = order("room-1", 40, 2, { addOns: ["pickup"] });

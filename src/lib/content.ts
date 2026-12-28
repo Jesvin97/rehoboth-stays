@@ -1,4 +1,3 @@
-import { describeTiers } from "./cancellation";
 /** Homepage and shared content. Bracketed text is placeholder copy. */
 
 /** `src` is a file in /public/photos; without it the slide shows a labelled placeholder. */
@@ -76,14 +75,16 @@ export const faqs = [
   { q: "Can we bring children or pets?", a: "[Child policy, extra bed charges, and pet rules.]" },
   {
     q: "What is the cancellation policy?",
-    a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel. ${describeTiers()}. Refunds go back through Cashfree to the original payment method in 5 to 7 working days.`,
+    a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel (see Policies for the current amounts), and the payment gateway fee is deducted from any refund. Refunds go back through Cashfree to the original payment method in 5 to 7 working days.`,
   },
   { q: "How do I pay?", a: "The full amount is paid online when you book, through Cashfree, UPI, cards, net banking or wallets. Nothing is due at check-in." },
 ];
 
 export const houseRules = [
   `Check-in from 2 pm, check-out by 11 am`,
-  "Government ID for every guest",
-  "No loud music after [10 pm]",
-  "[No smoking inside the house]",
+  "Every guest must send an Aadhaar card or another government ID to info@ambatturehobothstays.com before arrival",
+  "No pets",
+  "No smoking",
+  "No alcohol",
+  "Quiet hours from 10 pm to 4 am",
 ];

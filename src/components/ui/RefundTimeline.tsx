@@ -1,9 +1,9 @@
 import { formatShort } from "@/lib/dates";
-import { keptPercent, refundSchedule } from "@/lib/cancellation";
+import { keptPercent, refundSchedule, type Tier } from "@/lib/cancellation";
 
 /** The refund timeline for a stay, in days before check-in, with real dates. */
-export function RefundTimeline({ checkIn, today }: { checkIn: string; today: string }) {
-  const rows = refundSchedule(checkIn, today);
+export function RefundTimeline({ checkIn, today, tiers }: { checkIn: string; today: string; tiers?: readonly Tier[] }) {
+  const rows = refundSchedule(checkIn, today, tiers);
   const tone = (p: number) => (p >= 75 ? "border-accent" : p > 0 ? "border-gold" : "border-rust");
   return (
     <div className="grid grid-cols-1 gap-y-2" style={{ gridTemplateColumns: `repeat(${Math.min(rows.length, 4)}, minmax(0, 1fr))` }}>

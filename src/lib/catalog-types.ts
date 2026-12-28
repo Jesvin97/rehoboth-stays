@@ -1,0 +1,8 @@
+/** What the owner sets in the dashboard and the website shows: add-ons, GST, the refund tiers and the gateway fee. */
+export type Catalog = {
+  services: { code: string; name: string; price: number; unit: string }[];
+  gst: { mode: string; flatPct: number };
+  gatewayFeePct: number;
+  /** Most days first, e.g. [{daysBefore:16, refundPct:75}, ...]. */
+  cancellation: { daysBefore: number; refundPct: number }[];
+};

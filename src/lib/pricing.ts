@@ -9,14 +9,6 @@ import { nightsBetween, parseISO, todayIST } from "./dates";
 /** GST on room tariff. 5% applies to rooms up to ₹7,500/night — confirm with the client's accountant. */
 export const GST_RATE = 0.05;
 
-export const addOns = [
-  { id: "pickup", name: "Airport pickup", price: 1800, unit: "one way" },
-  { id: "dinner", name: "Candlelight dinner", price: 2500, unit: "for two" },
-  { id: "cooking", name: "Cooking class", price: 1200, unit: "per stay" },
-  { id: "spa", name: "Ayurveda massage", price: 2200, unit: "60 min" },
-] as const;
-export type AddOnId = (typeof addOns)[number]["id"];
-
 export const coupons = [
   { code: "DIRECT10", title: "10% off when you book on our website", type: "percent", value: 10, minNights: 1 },
   { code: "EARLY30", title: "₹750 off, booked 30+ days ahead", type: "flat", value: 750, minNights: 2 },
@@ -81,10 +73,8 @@ export function quote(input: QuoteInput): Quote | QuoteError {
   const extraAdults = 0;
   const extraAdultTotal = 0;
 
-  const addOnLines = addOns
-    .filter((a) => input.addOns.includes(a.id))
-    .map((a) => ({ id: a.id, name: a.name, price: a.price }));
-  const addOnTotal = addOnLines.reduce((s, a) => s + a.price, 0);
+  const addOnLines: { id: string; name: string; price: number }[] = []; // demo mode sells no add-ons; the dashboard decides in real use
+  const addOnTotal = 0;
 
   const roomCost = roomTotal + extraAdultTotal;
   let coupon: Quote["coupon"] = null;
@@ -105,10 +95,10 @@ export function quote(input: QuoteInput): Quote | QuoteError {
 
 /** The dashboard's price answer, reshaped for the booking screens. */
 export type DashboardQuote = { nights: number; roomAmount: number; servicesAmount: number; discount: number; gst: number; total: number; couponError?: string; couponCode?: string };
-export function fromDashboard(d: DashboardQuote, addOnIds: string[]): Quote {
+export function fromDashboard(d: DashboardQuote, services: { code: string; name: string; price: number }[], picked: string[]): Quote {
   return {
     ok: true, nights: d.nights, nightlyRate: Math.round(d.roomAmount / d.nights), roomTotal: d.roomAmount, extraAdults: 0, extraAdultTotal: 0,
-    addOnLines: addOns.filter((a) => addOnIds.includes(a.id)).map((a) => ({ id: a.id, name: a.name, price: a.price })), addOnTotal: d.servicesAmount,
+    addOnLines: services.filter((a) => picked.includes(a.code)).map((a) => ({ id: a.code, name: a.name, price: a.price })), addOnTotal: d.servicesAmount,
     coupon: d.couponCode ? { code: d.couponCode, discount: d.discount } : null, couponError: d.couponError ?? null,
     taxable: d.total - d.gst, gst: d.gst, total: d.total,
   };

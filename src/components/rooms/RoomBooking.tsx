@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Room } from "@/lib/rooms";
-import { addOns, inr } from "@/lib/pricing";
+import { inr } from "@/lib/pricing";
 import { useQuote } from "@/lib/use-quote";
 import { addDays, formatShort, nightsBetween, todayIST } from "@/lib/dates";
 import { selectionQuery, type BookingSelection } from "@/lib/booking-params";
-import { refundLabel, refundPercent } from "@/lib/cancellation";
+import { describeTiers, refundLabel, refundPercent, tiersFrom } from "@/lib/cancellation";
+import { useCatalog } from "@/lib/use-catalog";
 import { Stepper } from "../ui/Stepper";
 import { useBookedRanges, useUnavailableRooms } from "@/lib/use-availability";
 
@@ -24,6 +25,9 @@ export function RoomBooking({ room, initial, children }: { room: Room; initial: 
   const set = (patch: Partial<BookingSelection>) => setSel((s) => ({ ...s, ...patch }));
   const { q, error: quoteError } = useQuote({ roomSlug: room.slug, checkIn: sel.checkIn, checkOut: sel.checkOut, adults: sel.adults, children: sel.children, addOns: sel.addOns });
   const today = todayIST();
+  const catalog = useCatalog();
+  const tiers = catalog ? tiersFrom(catalog.cancellation) : undefined;
+  const services = catalog?.services ?? [];
   const { unavailable } = useUnavailableRooms(sel.checkIn, sel.checkOut);
   const isBooked = unavailable.includes(room.slug);
   const bookedRanges = useBookedRanges(room.slug);
@@ -34,21 +38,22 @@ export function RoomBooking({ room, initial, children }: { room: Room; initial: 
         {children}
 
         <p className="text-sm text-muted">
-          Paid in full when you book. Cancel 16 or more days before check-in for a 75% refund, 3 to 15 days before for 50%, and within 2 days there is no refund.{" "}
+          Paid in full when you book. {describeTiers(tiers, catalog?.gatewayFeePct)}.{" "}
           <Link href="/policies">Full policy</Link>
         </p>
 
+        {services.length ? (
         <section className="flex flex-col gap-4 border-t border-line-soft pt-8" aria-labelledby="addons-h">
           <h2 id="addons-h" className="font-display text-[26px] font-medium">Add to your stay</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {addOns.map((a) => {
-              const on = sel.addOns.includes(a.id);
+            {services.map((a) => {
+              const on = sel.addOns.includes(a.code);
               return (
                 <button
-                  key={a.id}
+                  key={a.code}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => set({ addOns: on ? sel.addOns.filter((x) => x !== a.id) : [...sel.addOns, a.id] })}
+                  onClick={() => set({ addOns: on ? sel.addOns.filter((x) => x !== a.code) : [...sel.addOns, a.code] })}
                   className={`lift flex flex-col gap-1.5 rounded-[3px] border-2 p-4 text-left ${on ? "border-accent bg-accent-wash" : "border-line bg-white"}`}
                 >
                   <span className="flex items-center justify-between gap-2">
@@ -61,6 +66,7 @@ export function RoomBooking({ room, initial, children }: { room: Room; initial: 
             })}
           </div>
         </section>
+        ) : null}
       </div>
 
       <aside aria-label="Book this room" className="sticky top-24 flex w-full max-w-[420px] flex-[1_1_340px] flex-col gap-4 rounded-[3px] border border-line bg-white p-6 shadow-soft">
@@ -127,7 +133,7 @@ export function RoomBooking({ room, initial, children }: { room: Room; initial: 
         <p className="text-center text-[13px] text-muted">
           Full payment at booking, secured by Cashfree
           <br />
-          If you cancel today: {refundLabel(refundPercent(sel.checkIn, today))}. The earlier you cancel, the more you get back.
+          If you cancel today: {refundLabel(refundPercent(sel.checkIn, today, tiers))}. The earlier you cancel, the more you get back.
         </p>
       </aside>
     </div>

@@ -1,5 +1,4 @@
 import { addDays, defaultStay, nightsBetween, parseISO, todayIST } from "./dates";
-import { addOns } from "./pricing";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -37,8 +36,7 @@ export function parseStay(sp: SearchParams): Stay {
 }
 
 export function parseSelection(sp: SearchParams): BookingSelection {
-  const valid = new Set<string>(addOns.map((a) => a.id));
-  const picked = (one(sp.addons) ?? "").split(",").filter((a) => valid.has(a));
+  const picked = (one(sp.addons) ?? "").split(",").filter((a) => /^[a-z0-9-]{1,40}$/.test(a)).slice(0, 20); // the dashboard rejects codes it doesn't know
   return { ...parseStay(sp), room: one(sp.room) ?? "", addOns: picked };
 }
 

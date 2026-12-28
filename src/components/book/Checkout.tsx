@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Room } from "@/lib/rooms";
-import { addOns, inr } from "@/lib/pricing";
+import { inr } from "@/lib/pricing";
+import { useCatalog } from "@/lib/use-catalog";
+import { tiersFrom } from "@/lib/cancellation";
 import { useQuote } from "@/lib/use-quote";
 import { addDays, formatShort, nightsBetween, todayIST } from "@/lib/dates";
 import { RefundTimeline } from "../ui/RefundTimeline";
@@ -68,6 +70,8 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const [mock, setMock] = useState<OrderResponse | null>(null);
 
   const digits = phone; // already cleaned to at most 10 digits as the guest types
+  const catalog = useCatalog();
+  const tiers = catalog ? tiersFrom(catalog.cancellation) : undefined;
   const { q } = useQuote({ roomSlug: room.slug, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
   const datesValid = nightsBetween(checkIn, checkOut) >= 1 && checkIn >= today;
   const guestLabel = `${adults} ${adults === 1 ? "adult" : "adults"}${children ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}`;
@@ -299,7 +303,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                 <div className="font-semibold">Room</div>
                 <div className="text-ink-soft">
                   {room.name}
-                  {initial.addOns.length ? `, ${addOns.filter((a) => initial.addOns.includes(a.id)).map((a) => a.name).join(", ")}` : ""}
+                  {catalog && initial.addOns.length ? `, ${catalog.services.filter((a) => initial.addOns.includes(a.code)).map((a) => a.name).join(", ")}` : ""}
                 </div>
               </div>
               <Link href={`/rooms/${room.slug}?in=${checkIn}&out=${checkOut}&adults=${adults}&children=${children}`} className="min-h-9 font-semibold text-ink">
@@ -436,8 +440,8 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           <section className="card" aria-labelledby="cancel-h">
             <h2 id="cancel-h" className="font-display text-2xl font-medium">Cancellation policy</h2>
             <p className="text-ink-soft">The refund depends on how many days before check-in ({formatShort(checkIn)}) you cancel. You can cancel online any time until the check-in day, using your booking ID and mobile number.</p>
-            <RefundTimeline checkIn={checkIn} today={today} />
-            <p className="text-sm text-muted">Refunds go back through Cashfree to the original payment method in 5 to 7 working days. Times in IST.</p>
+            <RefundTimeline checkIn={checkIn} today={today} tiers={tiers} />
+            <p className="text-sm text-muted">{catalog && catalog.gatewayFeePct > 0 ? `The payment gateway fee (${catalog.gatewayFeePct}% of what you paid) is deducted from any refund. ` : ""}Refunds are approved by the homestay and go back through Cashfree to the original payment method in 5 to 7 working days. Times in IST.</p>
           </section>
 
           {/* Rules + confirm */}

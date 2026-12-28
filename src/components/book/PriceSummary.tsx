@@ -64,7 +64,7 @@ export function PriceSummary({
             ))}
             {q.coupon ? <div className="flex justify-between text-accent"><span>Coupon {q.coupon.code}</span><span>− {inr(q.coupon.discount)}</span></div> : null}
             <div className="flex justify-between"><span>Booking / service fee</span><span className="font-semibold text-accent">₹0</span></div>
-            <div className="flex justify-between"><span>GST</span><span>{inr(q.gst)}</span></div>
+            <div className="flex justify-between"><span>GST{q.taxable > 0 ? ` (${Math.round((q.gst / q.taxable) * 100)}%)` : ""}</span><span>{inr(q.gst)}</span></div>
             <div className="flex justify-between border-t border-line-soft pt-2.5 text-[19px] font-bold text-ink"><span>Total (INR)</span><span>{inr(q.total)}</span></div>
             <div className="flex justify-between text-sm"><span>Payable now, full amount</span><strong className="text-ink">{inr(q.total)}</strong></div>
             <div className="flex justify-between text-sm"><span>Due at check-in</span><span>₹0</span></div>

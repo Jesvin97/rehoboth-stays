@@ -6,12 +6,12 @@ export const site = {
   name: "Ambattu Rehoboth Stays",
   initial: "R",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  region: "[Region], Kerala",
+  region: "Munnar, Kerala",
   locationLine: "[Village], [District], Kerala, 45 min from [Nearest airport]",
-  address: "[Full address], Kerala [PIN]",
-  phone: "+91 [PHONE]",
-  phoneHref: "tel:+910000000000",
-  whatsappNumber: "910000000000", // digits only, used for wa.me links
+  address: "Near St Michael's Syro-Malabar Church, Nullatanni, Munnar, Keralam 685612, India",
+  phone: "+91 83040 85273",
+  phoneHref: "tel:+918304085273",
+  whatsappNumber: "918304085273", // digits only, used for wa.me links
   email: "info@ambatturehobothstays.com",
   hosts: "[Host names]",
   hostFirstName: "[Host]",
