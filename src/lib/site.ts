@@ -11,7 +11,7 @@ export const site = {
   email: "info@ambatturehobothstays.com",
       registration: "", // the owner sets this in the dashboard (Settings)
   checkInTime: "2 pm",
-  checkOutTime: "11 am",
+  checkOutTime: "12 noon",
   description:
     "Homestay in Munnar, Kerala: three rooms or the whole home, room only. Book direct online with live prices and instant availability.",
   social: {

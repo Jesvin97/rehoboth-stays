@@ -20,7 +20,7 @@ export const faqs = [
 ];
 
 export const houseRules = [
-  `Check-in from 2 pm, check-out by 11 am`,
+  `Check-in from 2 pm, check-out by 12 noon`,
   "Every guest must send an Aadhaar card or another government ID to info@ambatturehobothstays.com before arrival",
   "No pets",
   "No smoking",
