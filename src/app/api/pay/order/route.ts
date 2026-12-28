@@ -6,6 +6,7 @@ import { bookingRef, isCheckoutRequest } from "@/lib/booking-schema";
 import { cashfreeConfigured, cashfreeEnv, createOrder } from "@/lib/cashfree-server";
 import { dashboard, dashboardConfigured } from "@/lib/dashboard-api";
 import { PRIVACY_VERSION, site } from "@/lib/site";
+import { otpEnabled, tokenValid } from "@/lib/otp";
 
 /**
  * Starts a payment. The dashboard works out the price and holds the dates in one step (the amount shown in the browser is
@@ -15,6 +16,9 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (!isCheckoutRequest(body)) {
     return NextResponse.json({ error: "Please check your details and try again." }, { status: 400 });
+  }
+  if (otpEnabled() && !tokenValid(body.guest.email.trim().toLowerCase(), body.otpToken)) {
+    return NextResponse.json({ error: "Please verify your email first." }, { status: 403 });
   }
   if (body.checkIn < todayIST()) {
     return NextResponse.json({ error: "Check-in can't be in the past." }, { status: 400 });

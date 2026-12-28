@@ -9,6 +9,8 @@ export type CheckoutRequest = {
   coupon: string | null;
   /** The guest ticked the privacy-notice consent box. */
   consent: boolean;
+  /** Proof of WhatsApp verification, when the owner has switched it on. */
+  otpToken?: string;
   guest: {
     name: string;
     phone: string; // 10 digits

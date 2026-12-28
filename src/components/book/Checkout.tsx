@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Room } from "@/lib/rooms";
 import { inr } from "@/lib/pricing";
 import { useCatalog } from "@/lib/use-catalog";
@@ -44,6 +44,15 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
 
   // Guest
   const [phone, setPhone] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpDev, setOtpDev] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpOn, setOtpOn] = useState(false); // only when the owner has connected WhatsApp
+  const [otpToken, setOtpToken] = useState("");
+  const verified = !otpOn || otpToken !== "";
+  useEffect(() => { fetch("/api/otp/send").then((r) => r.json()).then((d) => setOtpOn(d.enabled === true)).catch(() => {}); }, []);
+  const [otpError, setOtpError] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
   const [bookingFor, setBookingFor] = useState<"self" | "other">("self");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -64,7 +73,6 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const [mock, setMock] = useState<OrderResponse | null>(null);
 
   const digits = phone; // already cleaned to at most 10 digits as the guest types
-  const verified = isValidMobile(digits); // no SMS code yet: a real OTP needs a provider (see README)
   const catalog = useCatalog();
   const tiers = catalog ? tiersFrom(catalog.cancellation) : undefined;
   const { q } = useQuote({ roomSlug: room.slug, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
@@ -77,7 +85,8 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const missing: string[] = [];
   if (!datesValid || !q) missing.push("valid dates");
   if (datesBooked) missing.push("dates that are still available");
-  if (!verified) missing.push("a valid 10-digit mobile number");
+  if (!isValidMobile(digits)) missing.push("a valid 10-digit mobile number");
+  if (otpOn && !otpToken) missing.push("email verification");
   if (name.trim().length < 2) missing.push("your name");
   if (bookingFor === "other" && otherName.trim().length < 2) missing.push("the guest's name");
   if (bookingFor === "other" && otherPhone && !isValidMobile(otherPhone)) missing.push("a valid 10-digit mobile number for the guest");
@@ -89,6 +98,27 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
     { label: "Guest details", ok: verified && name.trim().length >= 2 },
     { label: "Payment", ok: agree && consent },
   ];
+
+  async function sendOtp() {
+    setOtpError("");
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setOtpError("Enter a valid email address first.");
+    setOtpBusy(true);
+    const res = await fetch("/api/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim() }) }).catch(() => null);
+    setOtpBusy(false);
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok || !data?.ok) return setOtpError(data?.error ?? "Couldn't send the code. Try again.");
+    setOtpSent(true);
+  }
+
+  async function verifyOtp() {
+    setOtpError("");
+    setOtpBusy(true);
+    const res = await fetch("/api/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), code: otp }) }).catch(() => null);
+    setOtpBusy(false);
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok || !data?.ok) return setOtpError(data?.error ?? "That code didn't work.");
+    setOtpToken(data.token);
+  }
 
   function confirmedUrl(ref: string) {
     const p = new URLSearchParams({
@@ -142,6 +172,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
       addOns: initial.addOns,
       coupon,
       consent,
+      otpToken,
       guest: {
         name: name.trim(),
         phone: digits,
@@ -287,13 +318,8 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           <section className="card" aria-labelledby="guest-h">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 id="guest-h" className="font-display text-2xl font-medium">2, Guest details</h2>
+              {otpOn && verified ? <span className="animate-fade-up rounded-full bg-accent-tint px-2.5 py-1 text-[13px] font-semibold text-accent">✓ {email.trim()} verified</span> : null}
             </div>
-
-            <label className="field-label">
-              Mobile number (booking updates are sent here)
-              <input className="field" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" aria-describedby="phone-hint" value={phone} onChange={(e) => setPhone(cleanPhone(e.target.value))} />
-              <span id="phone-hint" className="text-[13px] font-normal normal-case tracking-normal text-muted">{phone.length}/10 digits</span>
-            </label>
 
             <div role="group" aria-label="Who is this booking for" className="inline-flex self-start rounded-full bg-mist p-1">
               <button type="button" aria-pressed={bookingFor === "self"} onClick={() => setBookingFor("self")} className={toggleBtn(bookingFor === "self")}>Booking for myself</button>
@@ -305,10 +331,37 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                 <input className="field" type="text" autoComplete="name" placeholder="As on your ID" value={name} onChange={(e) => setName(e.target.value)} />
               </label>
               <label className="field-label">
-                Email (for invoice)
-                <input className="field" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                Email {otpOn ? "(we send a code here)" : "(for invoice)"}
+                <input className="field" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); setOtpToken(""); setOtpSent(false); }} />
+              </label>
+              <label className="field-label">
+                Mobile number
+                <input className="field" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" aria-describedby="phone-hint" value={phone} onChange={(e) => setPhone(cleanPhone(e.target.value))} />
+                <span id="phone-hint" className="text-[13px] font-normal normal-case tracking-normal text-muted">{phone.length}/10 digits</span>
               </label>
             </div>
+            {otpOn && !verified ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-ink-soft">To keep fake bookings out, we email you a 6-digit code.</p>
+                <div className="flex flex-wrap items-end gap-2.5">
+                  <button type="button" className="btn-primary min-h-[46px] rounded-[3px]" onClick={sendOtp} disabled={otpBusy}>
+                    {otpSent ? "Resend code" : "Email me a code"}
+                  </button>
+                </div>
+                {otpSent ? (
+                  <div className="animate-fade-up flex flex-wrap items-end gap-2.5 rounded-xl bg-paper p-3.5">
+                    <label className="field-label flex-[1_1_160px]">
+                      6-digit code sent to {email.trim()}
+                      <input className="field font-semibold tracking-[0.4em]" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                    </label>
+                    <button type="button" className="btn-primary min-h-[46px] rounded-[3px]" onClick={verifyOtp} disabled={otp.length !== 6 || otpBusy}>
+                      Verify
+                    </button>
+                  </div>
+                ) : null}
+                {otpError ? <span role="alert" className="text-sm text-error-ink">{otpError}</span> : null}
+              </div>
+            ) : null}
             {bookingFor === "other" ? (
               <div className="animate-fade-up grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="field-label">
@@ -353,7 +406,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
               </div>
               <label className="field-label">
                 Message your host
-                <textarea className="field" rows={3} placeholder={"Anything we should know before you arrive, such as your arrival time?"} value={message} onChange={(e) => setMessage(e.target.value)} />
+                <textarea className="field" rows={3} placeholder="Anything we should know before you arrive, such as your arrival time?" value={message} onChange={(e) => setMessage(e.target.value)} />
               </label>
             </div>
           </section>
