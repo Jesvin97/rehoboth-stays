@@ -6,10 +6,11 @@ import { RoomGallery } from "@/components/rooms/RoomGallery";
 import { RoomBooking } from "@/components/rooms/RoomBooking";
 import { Faq } from "@/components/home/Faq";
 import { Photo } from "@/components/ui/Photo";
-import { amenities, getRoom, rooms } from "@/lib/rooms";
+import { getRoom, rooms } from "@/lib/rooms";
+import { getCatalog } from "@/lib/catalog";
+import { mergeRoom } from "@/lib/catalog-merge";
 import { parseSelection, type SearchParams } from "@/lib/booking-params";
-import { faqs, houseRules } from "@/lib/content";
-import { inr } from "@/lib/pricing";
+import { faqs, houseRulesFor } from "@/lib/content";
 
 export function generateStaticParams() {
   return rooms.map((r) => ({ slug: r.slug }));
@@ -28,11 +29,12 @@ export default async function RoomPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { slug } = await params;
-  const room = getRoom(slug);
-  if (!room) notFound();
+  const base = getRoom(slug);
+  if (!base) notFound();
+  const catalog = await getCatalog();
+  const room = mergeRoom(base, catalog);
   const sel = { ...parseSelection(await searchParams), room: room.slug };
-  const index = rooms.indexOf(room);
-  const others = rooms.filter((r) => r.slug !== room.slug);
+  const others = rooms.filter((r) => r.slug !== room.slug).map((r) => mergeRoom(r, catalog));
 
   return (
     <SiteShell>
@@ -56,16 +58,9 @@ export default async function RoomPage({
           </div>
 
           <section className="flex flex-col gap-4 border-t border-line-soft pt-8">
-            <h2 className="font-display text-[26px] font-medium">In the room</h2>
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-3 text-ink-soft sm:grid-cols-2">
-              {amenities.map((a) => <li key={a}>{a}</li>)}
-            </ul>
-          </section>
-
-          <section className="flex flex-col gap-4 border-t border-line-soft pt-8">
             <h2 className="font-display text-[26px] font-medium">House rules</h2>
             <ul className="grid grid-cols-1 gap-x-6 gap-y-2 pl-5 text-ink-soft sm:grid-cols-2 [&>li]:list-disc">
-              {houseRules.map((r) => <li key={r}>{r}</li>)}
+              {houseRulesFor(catalog.property).map((r) => <li key={r}>{r}</li>)}
             </ul>
           </section>
         </RoomBooking>
@@ -83,7 +78,6 @@ export default async function RoomPage({
                 <Photo src={r.photos[0].src} tone={r.photos[0].tone} className="h-[72px] w-24 shrink-0" sizes="96px" />
                 <div>
                   <strong>{r.name}</strong>
-                  <div className="text-sm text-muted">From {inr(r.rates.bb)} / night</div>
                 </div>
               </Link>
             ))}

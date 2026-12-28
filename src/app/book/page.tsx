@@ -4,6 +4,8 @@ import { CheckoutHeader } from "@/components/book/CheckoutHeader";
 import { Checkout } from "@/components/book/Checkout";
 import { parseSelection, type SearchParams } from "@/lib/booking-params";
 import { getRoom } from "@/lib/rooms";
+import { getCatalog } from "@/lib/catalog";
+import { mergeRoom } from "@/lib/catalog-merge";
 
 export const metadata: Metadata = {
   title: "Review & book",
@@ -12,8 +14,9 @@ export const metadata: Metadata = {
 
 export default async function BookPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sel = parseSelection(await searchParams);
-  const room = getRoom(sel.room);
-  if (!room) redirect("/rooms");
+  const base = getRoom(sel.room);
+  if (!base) redirect("/rooms");
+  const room = mergeRoom(base, await getCatalog());
   return (
     <>
       <CheckoutHeader />

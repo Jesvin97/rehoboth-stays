@@ -1,9 +1,6 @@
-import type { PlanId } from "./rooms";
-
 /** What the browser sends when it asks the server to start a payment. */
 export type CheckoutRequest = {
   room: string;
-  plan: PlanId;
   checkIn: string;
   checkOut: string;
   adults: number;
@@ -12,6 +9,8 @@ export type CheckoutRequest = {
   coupon: string | null;
   /** The guest ticked the privacy-notice consent box. */
   consent: boolean;
+  /** Proof of WhatsApp verification, when the owner has switched it on. */
+  otpToken?: string;
   guest: {
     name: string;
     phone: string; // 10 digits
@@ -32,7 +31,6 @@ export function isCheckoutRequest(x: unknown): x is CheckoutRequest {
   const g = r.guest as Record<string, unknown> | undefined;
   return (
     typeof r.room === "string" &&
-    (r.plan === "bb" || r.plan === "meals") &&
     typeof r.checkIn === "string" &&
     typeof r.checkOut === "string" &&
     typeof r.adults === "number" &&

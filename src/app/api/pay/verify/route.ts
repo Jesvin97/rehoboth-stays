@@ -1,31 +1,29 @@
 import { NextResponse } from "next/server";
 import { cashfreeConfigured, mockPaymentsAllowed } from "@/lib/cashfree-server";
+import { DASHBOARD_CODE } from "@/lib/dashboard-api";
 import { confirmPayment } from "@/lib/payments";
-import { REF_RE } from "@/lib/booking-schema";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /**
- * Called by the browser after the Cashfree window closes. The browser's word is never
- * trusted: the server asks Cashfree whether the order is paid.
- * The Cashfree webhook (/api/pay/webhook) also confirms bookings, so a booking is
- * saved even if the guest closes the tab.
+ * Called by the browser after the Cashfree window closes. The browser's word is never trusted: the server asks Cashfree
+ * whether the order is paid and the dashboard confirms the booking. The Cashfree webhook (/api/pay/webhook) does the same,
+ * so a booking is saved even if the guest closes the tab.
  */
 export async function POST(req: Request) {
   const limited = await rateLimit([{ name: "pay-verify-ip", max: 60, windowSec: 600, key: clientIp(req) }]);
   if (limited) return limited;
   const body = (await req.json().catch(() => null)) as { ref?: string; mockOrderId?: string } | null;
-  if (!body?.ref || !REF_RE.test(body.ref)) {
-    return NextResponse.json({ ok: false, error: "Missing payment details." }, { status: 400 });
-  }
+  const ref = body?.ref ?? "";
 
   if (!cashfreeConfigured()) {
     if (!mockPaymentsAllowed()) return NextResponse.json({ ok: false, error: "Online booking is temporarily unavailable." }, { status: 503 });
     // Demo mode (no keys): accept only the mock order created for this ref.
-    const ok = body.mockOrderId === `order_mock_${body.ref}`;
+    const ok = /^RS-[0-9A-Z]{6}$/.test(ref) && body?.mockOrderId === `order_mock_${ref}`;
     return NextResponse.json({ ok, mode: "mock" }, { status: ok ? 200 : 400 });
   }
+  if (!DASHBOARD_CODE.test(ref)) return NextResponse.json({ ok: false, error: "Missing payment details." }, { status: 400 });
 
-  const result = await confirmPayment(body.ref).catch((err) => {
+  const result = await confirmPayment(ref).catch((err) => {
     console.error(err);
     return "failed" as const;
   });

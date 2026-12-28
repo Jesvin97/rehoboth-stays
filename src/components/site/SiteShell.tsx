@@ -1,6 +1,5 @@
 import { Header } from "./Header";
 import { Footer } from "./Footer";
-import { WhatsAppChat } from "./WhatsAppChat";
 
 export function SiteShell({ children, overlayHeader = false }: { children: React.ReactNode; overlayHeader?: boolean }) {
   return (
@@ -11,7 +10,6 @@ export function SiteShell({ children, overlayHeader = false }: { children: React
       <Header overlay={overlayHeader} />
       <main id="main">{children}</main>
       <Footer />
-      <WhatsAppChat />
     </>
   );
 }

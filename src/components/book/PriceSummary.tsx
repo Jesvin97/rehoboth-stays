@@ -5,11 +5,11 @@ import type { Room } from "@/lib/rooms";
 import { coupons, couponDiscount, inr, type Quote } from "@/lib/pricing";
 import { formatShort } from "@/lib/dates";
 import { site } from "@/lib/site";
+import { useCatalog } from "@/lib/use-catalog";
 import { Photo } from "../ui/Photo";
 
 export function PriceSummary({
   room,
-  planName,
   checkIn,
   checkOut,
   guestLabel,
@@ -18,7 +18,6 @@ export function PriceSummary({
   onCoupon,
 }: {
   room: Room;
-  planName: string;
   checkIn: string;
   checkOut: string;
   guestLabel: string;
@@ -26,6 +25,7 @@ export function PriceSummary({
   coupon: string | null;
   onCoupon: (code: string | null) => void;
 }) {
+  const registration = useCatalog()?.property.registration;
   const [typed, setTyped] = useState("");
   const [err, setErr] = useState("");
   const nights = q?.nights ?? 0;
@@ -49,7 +49,6 @@ export function PriceSummary({
           <div className="flex flex-col gap-0.5">
             <span className="text-[13px] text-muted">Homestay, {site.region}</span>
             <strong className="text-lg">{room.name}</strong>
-            <span className="text-sm text-ink-soft">{planName}</span>
           </div>
         </div>
         <div className="flex flex-col gap-1 border-t border-line-soft pt-3.5 text-[15px]">
@@ -67,7 +66,7 @@ export function PriceSummary({
             ))}
             {q.coupon ? <div className="flex justify-between text-accent"><span>Coupon {q.coupon.code}</span><span>− {inr(q.coupon.discount)}</span></div> : null}
             <div className="flex justify-between"><span>Booking / service fee</span><span className="font-semibold text-accent">₹0</span></div>
-            <div className="flex justify-between"><span>GST</span><span>{inr(q.gst)}</span></div>
+            <div className="flex justify-between"><span>GST{q.taxable > 0 ? ` (${Math.round((q.gst / q.taxable) * 100)}%)` : ""}</span><span>{inr(q.gst)}</span></div>
             <div className="flex justify-between border-t border-line-soft pt-2.5 text-[19px] font-bold text-ink"><span>Total (INR)</span><span>{inr(q.total)}</span></div>
             <div className="flex justify-between text-sm"><span>Payable now, full amount</span><strong className="text-ink">{inr(q.total)}</strong></div>
             <div className="flex justify-between text-sm"><span>Due at check-in</span><span>₹0</span></div>
@@ -115,7 +114,7 @@ export function PriceSummary({
       </div>
 
       <ul className="flex flex-col gap-1.5 px-1.5 text-[13px] text-muted">
-        <li>✓ {site.registration}</li>
+        {registration ? <li>✓ {registration}</li> : null}
         <li>✓ Instant confirmation on WhatsApp &amp; email</li>
         <li>✓ Talk to the host: {site.phone}</li>
       </ul>

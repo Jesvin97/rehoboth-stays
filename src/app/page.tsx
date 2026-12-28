@@ -3,14 +3,12 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { Hero } from "@/components/home/Hero";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { RoomsSection } from "@/components/home/RoomsSection";
-import { Experiences } from "@/components/home/Experiences";
 import { AroundUs } from "@/components/home/AroundUs";
 import { Reviews } from "@/components/home/Reviews";
 import { Faq } from "@/components/home/Faq";
 import { Callback } from "@/components/home/Callback";
 import { Photo } from "@/components/ui/Photo";
 import { faqs } from "@/lib/content";
-import { site } from "@/lib/site";
 
 function SectionTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
@@ -30,30 +28,17 @@ export default function HomePage() {
       {/* Welcome */}
       <section id="story" className="pt-28">
         <div className="container-x flex flex-col gap-16 pb-24">
-          <SectionTitle title="Not a hotel. Our home, opened to a few guests at a time.">
-            [2 to 3 sentences on the house, the family and the land, when it was built, who lives here, and why you began hosting.]
+          <SectionTitle title="A quiet stay in Munnar">
+            Three rooms, a garden and a verandah, near St Michael&apos;s Syro-Malabar Church, Nullatanni. Book one room, or the whole home.
           </SectionTitle>
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="group row-span-2 overflow-hidden"><Photo label="Hosts on the verandah" className="h-full min-h-[420px]" zoom /></div>
-              <div className="group overflow-hidden"><Photo label="Kitchen" className="h-[202px]" zoom /></div>
-              <div className="group overflow-hidden"><Photo label="Red-roofed homestay with a flower-lined courtyard" src="/photos/homestay-front-carport.jpg" className="h-[202px]" zoom /></div>
-            </div>
-            <div className="flex flex-col gap-5">
-              <p className="font-display text-[clamp(26px,2.6vw,34px)] font-medium italic leading-snug text-ink">
-                &ldquo;[A line from the hosts, what they hope every guest feels when they leave.]&rdquo;
-              </p>
-              <p className="text-ink-soft">[What a day here feels like, breakfast on the verandah, an estate walk, dinner cooked in the family kitchen.]</p>
-              <div className="flex items-center gap-4 border-t border-line pt-5">
-                <div className="h-14 w-14 rounded-full bg-sage" aria-hidden="true" />
-                <div>
-                  <div className="font-display text-xl font-medium">{site.hosts}</div>
-                  <div className="text-[13px] text-muted">Your hosts</div>
-                </div>
-              </div>
-              <Link href="/rooms" className="more-link mt-2">Explore the rooms</Link>
-            </div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className="group row-span-2 overflow-hidden"><Photo label="The house" src="/photos/house-front.jpg" className="h-full min-h-[420px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Verandah" src="/photos/verandah-seating.jpg" className="h-[202px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Garden" src="/photos/garden-fountain.jpg" className="h-[202px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Courtyard" src="/photos/courtyard-path.jpg" className="h-[202px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Entrance" src="/photos/house-front-gate.jpg" className="h-[202px]" zoom /></div>
           </div>
+          <div className="flex justify-center"><Link href="/rooms" className="more-link">Explore the rooms</Link></div>
         </div>
       </section>
 
@@ -67,49 +52,12 @@ export default function HomePage() {
       {/* Rooms */}
       <section id="rooms">
         <div className="container-x flex flex-col gap-14 py-28">
-          <SectionTitle title="Rooms & cottages">
-            Each room is different, pick the one that suits how you travel.
+          <SectionTitle title="Rooms">
+            Three identical rooms, or take the whole home. Room only.
           </SectionTitle>
           <RoomsSection centered />
           <div className="flex justify-center">
             <Link href="/rooms" className="btn-outline">Check dates &amp; compare</Link>
-          </div>
-        </div>
-      </section>
-
-
-      {/* Experiences */}
-      <section id="experiences">
-        <div className="container-x flex flex-col gap-14 py-28">
-          <SectionTitle title="Explore more of the estate">
-            Unhurried things to do, most of them without leaving the home.
-          </SectionTitle>
-          <Experiences />
-        </div>
-      </section>
-
-      {/* Dining */}
-      <section id="dining" className="bg-forest text-white">
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="group overflow-hidden">
-            <Photo label="Banana-leaf meal on the dining table" tone="#56705f" dark className="h-full min-h-[460px]" zoom />
-          </div>
-          <div className="flex flex-col justify-center gap-6 px-6 py-20 sm:px-14 lg:px-20">
-            <h2 className="h2 text-white">From our kitchen to your banana leaf</h2>
-            <div className="ornament justify-start text-gold-light before:hidden after:bg-gold-light" aria-hidden="true">✦</div>
-            <p className="text-[17px] text-white/85">[Breakfast is included with every stay. Lunch and dinner are cooked to order, vegetarian, Syrian Christian, Malabar or seafood menus, served family-style.]</p>
-            <ul className="grid grid-cols-1 gap-4 border-t border-white/15 pt-6 sm:grid-cols-3">
-              {[
-                ["Breakfast", "[Puttu, appam, fruit from the garden]"],
-                ["Kerala sadya", "[On request, ₹[PRICE] pp]"],
-                ["Dinner", "[Family-style, ₹[PRICE] pp]"],
-              ].map(([t, d]) => (
-                <li key={t} className="flex flex-col gap-1">
-                  <span className="font-display text-[22px]">{t}</span>
-                  <span className="text-sm text-white/75">{d}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </section>

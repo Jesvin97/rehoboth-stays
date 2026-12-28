@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
-import { houseRules } from "@/lib/content";
-import { refundTiers } from "@/lib/cancellation";
+import { houseRulesFor } from "@/lib/content";
+import { tiersFrom } from "@/lib/cancellation";
+import { getCatalog } from "@/lib/catalog";
 import { site, PRIVACY_VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Policies",
-  description: "Cancellation policy, house rules and privacy at Ambattu Rehoboth Stays.",
+  title: "Cancellation, house rules and privacy",
+  description: "Cancellation and refund policy, house rules and privacy at Ambattu Rehoboth Stays, a homestay in Munnar, Kerala.",
 };
 
-export default function PoliciesPage() {
+export const dynamic = "force-dynamic"; // reads the owner's refund policy from the dashboard
+
+export default async function PoliciesPage() {
+  const catalog = await getCatalog();
+  const refundTiers = tiersFrom(catalog.cancellation);
   return (
     <SiteShell>
       <div className="mx-auto flex max-w-[820px] flex-col gap-14 px-4 py-16 sm:px-6">
@@ -21,7 +26,7 @@ export default function PoliciesPage() {
           <p className="text-ink-soft">
             The full amount is paid online at the time of booking through Cashfree. Nothing is due at check-in.
           </p>
-          <p className="text-ink-soft">The dates you book are held for you and shown as booked to everyone else, so a cancellation costs the homestay income. The earlier you cancel, the less is kept as a cancellation charge. Percentages are of the total you paid, GST included.</p>
+          <p className="text-ink-soft">The dates you book are held for you and shown as booked to everyone else, so a cancellation costs the homestay income. The earlier you cancel, the less is kept as a cancellation charge. Percentages are of the total you paid, GST included.{catalog.gatewayFeePct > 0 ? ` The payment gateway fee (${catalog.gatewayFeePct}% of the amount you paid) is deducted from any refund.` : ""}</p>
           <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full min-w-[420px] text-left">
               <thead className="bg-mist text-sm">
@@ -43,14 +48,14 @@ export default function PoliciesPage() {
             Cancel online any time before check-in at <Link href="/book/cancel">Cancel a booking</Link> with your booking ID and mobile number. You will see your exact refund before you confirm. If you book dates that someone else booked while you were paying, you are refunded in full automatically.
           </p>
           <p className="text-sm text-muted">
-            Refunds go back to the original payment method through Cashfree within 5 to 7 working days. Questions? Call {site.phone} with your booking ID. Times are in IST.
+            Each refund is approved by the homestay, then goes back to the original payment method through Cashfree within 5 to 7 working days. Questions? Call {site.phone} with your booking ID. Times are in IST.
           </p>
         </section>
 
         <section id="rules" className="flex flex-col gap-4">
           <h2 className="font-display text-[28px] font-medium">House rules</h2>
           <ul className="flex flex-col gap-2 pl-5 text-ink-soft [&>li]:list-disc">
-            {houseRules.map((r) => <li key={r}>{r}</li>)}
+            {houseRulesFor(catalog.property).map((r) => <li key={r}>{r}</li>)}
           </ul>
         </section>
 
@@ -63,23 +68,23 @@ export default function PoliciesPage() {
           <ul className="flex flex-col gap-2 pl-5 text-ink-soft [&>li]:list-disc">
             <li><strong>Booking:</strong> your name, mobile number, email, dates and requests, plus a GST number and company name if you give them. We use these to confirm and manage your stay, contact you about it, and issue invoices.</li>
             <li><strong>Callback request:</strong> your name and mobile number, to call you back about a stay.</li>
-            <li><strong>At check-in:</strong> a government ID, as the law requires of guest accommodation. [Confirm with the host: how it is recorded and kept.]</li>
+            <li><strong>At check-in:</strong> a government ID, as the law requires of guest accommodation. It is recorded only to meet that requirement and is not used for anything else.</li>
           </ul>
           <h3 className="font-display text-xl font-medium">Who we share it with</h3>
           <p className="text-ink-soft">
-            Cashfree processes your payment; card and UPI details go to Cashfree and are never stored by us. Your booking details are stored with our database and hosting providers (Cloudflare and Vercel), who handle them only for us. Phone, email, name and GST details are encrypted before they are stored. We do not sell your data.
+            Cashfree processes your payment; card and UPI details go to Cashfree and are never stored by us. Your booking details are kept in our booking system, run for us by our hosting providers (Cloudflare and Vercel), who handle them only on our behalf. We do not sell your data.
           </p>
           <h3 className="font-display text-xl font-medium">How long we keep it</h3>
           <p className="text-ink-soft">
-            [Booking records: 3 years, for accounts and tax. Callback requests: 90 days. Confirm these periods with the host.] After that we delete the data.
+            We keep booking records for as long as the law requires for accounts and tax, and callback requests for 90 days. After that we delete the data.
           </p>
           <h3 className="font-display text-xl font-medium">Your rights</h3>
           <p className="text-ink-soft">
-            You can ask to see the data we hold about you, correct it, have it deleted, or withdraw your consent at any time. Withdrawing consent does not affect what we did before. Write to <a href={`mailto:${site.email}`}>{site.email}</a> or call {site.phone}; we aim to reply within [7] days.
+            You can ask to see the data we hold about you, correct it, have it deleted, or withdraw your consent at any time. Withdrawing consent does not affect what we did before. Write to <a href={`mailto:${site.email}`}>{site.email}</a> or call {site.phone}; we aim to reply within 7 days.
           </p>
           <h3 className="font-display text-xl font-medium">Complaints</h3>
           <p className="text-ink-soft">
-            Contact our grievance officer, [Name], at <a href={`mailto:${site.email}`}>{site.email}</a>. If you are not satisfied, you can complain to the Data Protection Board of India.
+            Write to us with any privacy complaint at <a href={`mailto:${site.email}`}>{site.email}</a>. If you are not satisfied, you can complain to the Data Protection Board of India.
           </p>
         </section>
       </div>

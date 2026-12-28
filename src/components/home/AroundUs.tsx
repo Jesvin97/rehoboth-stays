@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { placeGroups } from "@/lib/content";
 import { site } from "@/lib/site";
+import { siteLinks } from "@/lib/catalog-merge";
+import { useCatalog } from "@/lib/use-catalog";
 
 export function AroundUs() {
   const [active, setActive] = useState(0);
+  const maps = siteLinks(useCatalog()).maps;
   const g = placeGroups[active];
   return (
     <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.1fr]">
@@ -33,7 +36,7 @@ export function AroundUs() {
         </ul>
       </div>
       <div className="flex min-h-[480px] flex-col justify-between gap-6 bg-sage p-6">
-        <span className="text-[13px] font-medium text-ink-deep">[Embedded Google Map]</span>
+        <span className="font-display text-xl text-ink-deep">{site.address}</span>
         <div key={active} className="animate-fade-up flex flex-col gap-3 bg-white p-6 shadow-soft">
           <strong className="font-display text-[26px] font-medium">{g.direction} direction</strong>
           <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-ink-soft sm:grid-cols-2">
@@ -46,7 +49,7 @@ export function AroundUs() {
           </ul>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/explore" className="more-link">See all places to visit</Link>
-            <a href={site.social.maps} className="more-link">Get directions</a>
+            {maps ? <a href={maps} className="more-link">Get directions</a> : null}
           </div>
         </div>
       </div>

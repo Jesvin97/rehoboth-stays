@@ -14,7 +14,7 @@ export default async function CancelPage({ searchParams }: { searchParams: Promi
         <div className="mx-auto flex max-w-[640px] flex-col gap-6 px-4 pb-24 pt-14 sm:px-6">
           <h1 className="font-display text-[clamp(32px,5vw,42px)] font-medium leading-[1.05]">Cancel a booking</h1>
           <p className="text-lg text-ink-soft">Enter your booking ID and the mobile number you booked with. You will see exactly how much is refunded before you confirm.</p>
-          <CancelForm initialRef={ref.toUpperCase().slice(0, 9)} />
+          <CancelForm initialRef={ref.toUpperCase().slice(0, 14)} />
         </div>
       </main>
     </>

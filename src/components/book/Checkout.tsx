@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { plans, type Room } from "@/lib/rooms";
-import { addOns, inr, quote } from "@/lib/pricing";
+import { useEffect, useState } from "react";
+import type { Room } from "@/lib/rooms";
+import { inr } from "@/lib/pricing";
+import { useCatalog } from "@/lib/use-catalog";
+import { tiersFrom } from "@/lib/cancellation";
+import { useQuote } from "@/lib/use-quote";
 import { addDays, formatShort, nightsBetween, todayIST } from "@/lib/dates";
 import { RefundTimeline } from "../ui/RefundTimeline";
-import { houseRules } from "@/lib/content";
+import { houseRulesFor } from "@/lib/content";
 import { site } from "@/lib/site";
 import type { BookingSelection } from "@/lib/booking-params";
 import type { CheckoutRequest } from "@/lib/booking-schema";
@@ -20,7 +23,7 @@ import { ChevronLeft, Lock } from "../ui/Icons";
 import { PriceSummary } from "./PriceSummary";
 import { MockGateway } from "./MockGateway";
 
-const REQUESTS = ["Early check-in", "Late check-out", "Celebrating something", "Vegetarian meals", "Airport pickup", "Ground-floor room"];
+const REQUESTS = ["Early check-in", "Late check-out", "Celebrating something", "Airport pickup", "Ground-floor room"];
 
 type OrderResponse =
   | { mode: "mock"; ref: string; orderId: string; amount: number }
@@ -44,7 +47,10 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const [otpSent, setOtpSent] = useState(false);
   const [otpDev, setOtpDev] = useState(false);
   const [otp, setOtp] = useState("");
-  const [verified, setVerified] = useState(false);
+  const [otpOn, setOtpOn] = useState(false); // only when the owner has connected WhatsApp
+  const [otpToken, setOtpToken] = useState("");
+  const verified = !otpOn || otpToken !== "";
+  useEffect(() => { fetch("/api/otp/send").then((r) => r.json()).then((d) => setOtpOn(d.enabled === true)).catch(() => {}); }, []);
   const [otpError, setOtpError] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
   const [bookingFor, setBookingFor] = useState<"self" | "other">("self");
@@ -67,11 +73,9 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const [mock, setMock] = useState<OrderResponse | null>(null);
 
   const digits = phone; // already cleaned to at most 10 digits as the guest types
-  const plan = plans.find((p) => p.id === initial.plan)!;
-  const q = useMemo(() => {
-    const r = quote({ roomSlug: room.slug, plan: initial.plan, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
-    return r.ok ? r : null;
-  }, [room.slug, initial.plan, initial.addOns, checkIn, checkOut, adults, children, coupon]);
+  const catalog = useCatalog();
+  const tiers = catalog ? tiersFrom(catalog.cancellation) : undefined;
+  const { q } = useQuote({ roomSlug: room.slug, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
   const datesValid = nightsBetween(checkIn, checkOut) >= 1 && checkIn >= today;
   const guestLabel = `${adults} ${adults === 1 ? "adult" : "adults"}${children ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}`;
 
@@ -81,7 +85,8 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const missing: string[] = [];
   if (!datesValid || !q) missing.push("valid dates");
   if (datesBooked) missing.push("dates that are still available");
-  if (!verified) missing.push("mobile verification");
+  if (!isValidMobile(digits)) missing.push("a valid 10-digit mobile number");
+  if (otpOn && !otpToken) missing.push("email verification");
   if (name.trim().length < 2) missing.push("your name");
   if (bookingFor === "other" && otherName.trim().length < 2) missing.push("the guest's name");
   if (bookingFor === "other" && otherPhone && !isValidMobile(otherPhone)) missing.push("a valid 10-digit mobile number for the guest");
@@ -96,38 +101,34 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
 
   async function sendOtp() {
     setOtpError("");
-    if (!isValidMobile(digits)) return setOtpError("Enter a valid 10-digit mobile number.");
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setOtpError("Enter a valid email address first.");
     setOtpBusy(true);
-    const res = await fetch("/api/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: digits }) }).catch(() => null);
+    const res = await fetch("/api/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim() }) }).catch(() => null);
     setOtpBusy(false);
     const data = await res?.json().catch(() => null);
     if (!res?.ok || !data?.ok) return setOtpError(data?.error ?? "Couldn't send the code. Try again.");
     setOtpSent(true);
-    setOtpDev(Boolean(data.dev));
   }
 
   async function verifyOtp() {
     setOtpError("");
     setOtpBusy(true);
-    const res = await fetch("/api/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: digits, code: otp }) }).catch(() => null);
+    const res = await fetch("/api/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), code: otp }) }).catch(() => null);
     setOtpBusy(false);
     const data = await res?.json().catch(() => null);
     if (!res?.ok || !data?.ok) return setOtpError(data?.error ?? "That code didn't work.");
-    setVerified(true);
+    setOtpToken(data.token);
   }
 
   function confirmedUrl(ref: string) {
     const p = new URLSearchParams({
       ref,
       room: room.slug,
-      plan: initial.plan,
       in: checkIn,
       out: checkOut,
       adults: String(adults),
       children: String(children),
       total: String(q?.total ?? 0),
-      name: name.trim().split(" ")[0],
-      phone: digits,
       booked: today,
     });
     return `/book/confirmed?${p.toString()}`;
@@ -164,7 +165,6 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
     setPaying(true);
     const body: CheckoutRequest = {
       room: room.slug,
-      plan: initial.plan,
       checkIn,
       checkOut,
       adults,
@@ -172,6 +172,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
       addOns: initial.addOns,
       coupon,
       consent,
+      otpToken,
       guest: {
         name: name.trim(),
         phone: digits,
@@ -291,20 +292,20 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
             </div>
             {editGuests ? (
               <div className="animate-fade-up flex flex-col gap-3 rounded-xl bg-paper p-3.5">
-                <Stepper label="Adults" hint="13+ years" value={adults} min={1} max={room.maxAdults} onChange={setAdults} />
-                <Stepper label="Children" hint="Under 12" value={children} min={0} max={room.maxChildren} onChange={setChildren} />
+                <Stepper label="Adults" hint="10+ years" value={adults} min={1} max={room.maxAdults} onChange={setAdults} />
+                <Stepper label="Children" hint="Under 10" value={children} min={0} max={room.maxChildren} onChange={setChildren} />
                 <span className="text-[13px] text-muted">
-                  This room sleeps {room.baseOccupancy} in the base price, up to {room.maxAdults} adults. Each extra adult is charged per night.
+                  Up to {room.maxAdults} adults and {room.maxChildren} children under 10. For a third adult, please call us.
                 </span>
               </div>
             ) : null}
 
             <div className="flex items-start justify-between gap-4 border-t border-line-soft pt-4">
               <div>
-                <div className="font-semibold">Room &amp; plan</div>
+                <div className="font-semibold">Room</div>
                 <div className="text-ink-soft">
-                  {room.name}, {plan.name}
-                  {initial.addOns.length ? `, ${addOns.filter((a) => initial.addOns.includes(a.id)).map((a) => a.name).join(", ")}` : ""}
+                  {room.name}
+                  {catalog && initial.addOns.length ? `, ${catalog.services.filter((a) => initial.addOns.includes(a.code)).map((a) => a.name).join(", ")}` : ""}
                 </div>
               </div>
               <Link href={`/rooms/${room.slug}?in=${checkIn}&out=${checkOut}&adults=${adults}&children=${children}`} className="min-h-9 font-semibold text-ink">
@@ -317,37 +318,8 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           <section className="card" aria-labelledby="guest-h">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 id="guest-h" className="font-display text-2xl font-medium">2, Guest details</h2>
-              {verified ? <span className="animate-fade-up rounded-full bg-accent-tint px-2.5 py-1 text-[13px] font-semibold text-accent">✓ +91 {digits} verified</span> : null}
+              {otpOn && verified ? <span className="animate-fade-up rounded-full bg-accent-tint px-2.5 py-1 text-[13px] font-semibold text-accent">✓ {email.trim()} verified</span> : null}
             </div>
-
-            {!verified ? (
-              <div className="flex flex-col gap-3">
-                <p className="text-ink-soft">Log in with your mobile number, we&apos;ll send booking updates on WhatsApp.</p>
-                <div className="flex flex-wrap items-end gap-2.5">
-                  <label className="field-label flex-[1_1_220px]">
-                    Mobile number
-                    <input className="field" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" aria-describedby="phone-hint" value={phone} onChange={(e) => { setPhone(cleanPhone(e.target.value)); setOtpError(""); }} />
-                    <span id="phone-hint" className="text-[13px] font-normal normal-case tracking-normal text-muted">{phone.length}/10 digits</span>
-                  </label>
-                  <button type="button" className="btn-primary min-h-[46px] rounded-[3px]" onClick={sendOtp} disabled={otpBusy}>
-                    {otpSent ? "Resend OTP" : "Send OTP"}
-                  </button>
-                </div>
-                {otpSent ? (
-                  <div className="animate-fade-up flex flex-wrap items-end gap-2.5 rounded-xl bg-paper p-3.5">
-                    <label className="field-label flex-[1_1_160px]">
-                      4-digit code sent to +91 {digits}
-                      <input className="field font-semibold tracking-[0.4em]" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={4} placeholder="••••" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))} />
-                    </label>
-                    <button type="button" className="btn-primary min-h-[46px] rounded-[3px]" onClick={verifyOtp} disabled={otp.length !== 4 || otpBusy}>
-                      Verify
-                    </button>
-                    {otpDev ? <span className="basis-full text-[13px] text-muted">Test mode: no SMS provider connected yet, so any 4 digits work.</span> : null}
-                  </div>
-                ) : null}
-                {otpError ? <span role="alert" className="text-sm text-error-ink">{otpError}</span> : null}
-              </div>
-            ) : null}
 
             <div role="group" aria-label="Who is this booking for" className="inline-flex self-start rounded-full bg-mist p-1">
               <button type="button" aria-pressed={bookingFor === "self"} onClick={() => setBookingFor("self")} className={toggleBtn(bookingFor === "self")}>Booking for myself</button>
@@ -359,10 +331,37 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                 <input className="field" type="text" autoComplete="name" placeholder="As on your ID" value={name} onChange={(e) => setName(e.target.value)} />
               </label>
               <label className="field-label">
-                Email (for invoice)
-                <input className="field" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                Email {otpOn ? "(we send a code here)" : "(for invoice)"}
+                <input className="field" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); setOtpToken(""); setOtpSent(false); }} />
+              </label>
+              <label className="field-label">
+                Mobile number
+                <input className="field" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" aria-describedby="phone-hint" value={phone} onChange={(e) => setPhone(cleanPhone(e.target.value))} />
+                <span id="phone-hint" className="text-[13px] font-normal normal-case tracking-normal text-muted">{phone.length}/10 digits</span>
               </label>
             </div>
+            {otpOn && !verified ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-ink-soft">To keep fake bookings out, we email you a 6-digit code.</p>
+                <div className="flex flex-wrap items-end gap-2.5">
+                  <button type="button" className="btn-primary min-h-[46px] rounded-[3px]" onClick={sendOtp} disabled={otpBusy}>
+                    {otpSent ? "Resend code" : "Email me a code"}
+                  </button>
+                </div>
+                {otpSent ? (
+                  <div className="animate-fade-up flex flex-wrap items-end gap-2.5 rounded-xl bg-paper p-3.5">
+                    <label className="field-label flex-[1_1_160px]">
+                      6-digit code sent to {email.trim()}
+                      <input className="field font-semibold tracking-[0.4em]" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                    </label>
+                    <button type="button" className="btn-primary min-h-[46px] rounded-[3px]" onClick={verifyOtp} disabled={otp.length !== 6 || otpBusy}>
+                      Verify
+                    </button>
+                  </div>
+                ) : null}
+                {otpError ? <span role="alert" className="text-sm text-error-ink">{otpError}</span> : null}
+              </div>
+            ) : null}
             {bookingFor === "other" ? (
               <div className="animate-fade-up grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="field-label">
@@ -407,7 +406,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
               </div>
               <label className="field-label">
                 Message your host
-                <textarea className="field" rows={3} placeholder={`Hi ${site.hostFirstName}, we're arriving around 4 pm from Kochi…`} value={message} onChange={(e) => setMessage(e.target.value)} />
+                <textarea className="field" rows={3} placeholder="Anything we should know before you arrive, such as your arrival time?" value={message} onChange={(e) => setMessage(e.target.value)} />
               </label>
             </div>
           </section>
@@ -441,15 +440,15 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           <section className="card" aria-labelledby="cancel-h">
             <h2 id="cancel-h" className="font-display text-2xl font-medium">Cancellation policy</h2>
             <p className="text-ink-soft">The refund depends on how many days before check-in ({formatShort(checkIn)}) you cancel. You can cancel online any time until the check-in day, using your booking ID and mobile number.</p>
-            <RefundTimeline checkIn={checkIn} today={today} />
-            <p className="text-sm text-muted">Refunds go back through Cashfree to the original payment method in 5 to 7 working days. Times in IST.</p>
+            <RefundTimeline checkIn={checkIn} today={today} tiers={tiers} />
+            <p className="text-sm text-muted">{catalog && catalog.gatewayFeePct > 0 ? `The payment gateway fee (${catalog.gatewayFeePct}% of what you paid) is deducted from any refund. ` : ""}Refunds are approved by the homestay and go back through Cashfree to the original payment method in 5 to 7 working days. Times in IST.</p>
           </section>
 
           {/* Rules + confirm */}
           <section className="card" aria-labelledby="rules-h">
             <h2 id="rules-h" className="font-display text-2xl font-medium">House rules</h2>
             <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 pl-5 text-ink-soft sm:grid-cols-2 [&>li]:list-disc">
-              {houseRules.map((r) => <li key={r}>{r}</li>)}
+              {houseRulesFor(catalog?.property).map((r) => <li key={r}>{r}</li>)}
             </ul>
             <label className="flex cursor-pointer items-start gap-2.5 border-t border-line-soft pt-4">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-accent" />
@@ -460,6 +459,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
               <div role="alert" className="animate-fade-up rounded-[3px] bg-error-bg px-3.5 py-3 text-sm text-error-ink">Almost there, still needed: {missing.join(", ")}.</div>
             ) : null}
             {payError ? <div role="alert" className="animate-fade-up rounded-[3px] bg-error-bg px-3.5 py-3 text-sm text-error-ink">{payError}</div> : null}
+            <p className="text-sm text-muted">Your booking is confirmed once you pay here. We never ask for payment over WhatsApp, phone or email, so pay only on this page.</p>
             <button type="button" onClick={pay} disabled={paying} className="btn-primary min-h-14 rounded-xl text-[17px]">
               {paying ? "Opening Cashfree…" : `Pay ${q ? inr(q.total) : ""} securely with Cashfree`}
             </button>
@@ -467,7 +467,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
         </div>
 
         <aside aria-label="Price summary" className="w-full flex-[1_1_340px] lg:sticky lg:top-24 lg:max-w-[420px]">
-          <PriceSummary room={room} planName={plan.name} checkIn={checkIn} checkOut={checkOut} guestLabel={guestLabel} q={q} coupon={coupon} onCoupon={setCoupon} />
+          <PriceSummary room={room} checkIn={checkIn} checkOut={checkOut} guestLabel={guestLabel} q={q} coupon={coupon} onCoupon={setCoupon} />
         </aside>
       </div>
 

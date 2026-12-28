@@ -1,6 +1,4 @@
 import { addDays, defaultStay, nightsBetween, parseISO, todayIST } from "./dates";
-import { addOns } from "./pricing";
-import type { PlanId } from "./rooms";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -13,7 +11,6 @@ export type Stay = {
 
 export type BookingSelection = Stay & {
   room: string;
-  plan: PlanId;
   addOns: string[];
 };
 
@@ -39,10 +36,8 @@ export function parseStay(sp: SearchParams): Stay {
 }
 
 export function parseSelection(sp: SearchParams): BookingSelection {
-  const plan = one(sp.plan) === "meals" ? "meals" : "bb";
-  const valid = new Set<string>(addOns.map((a) => a.id));
-  const picked = (one(sp.addons) ?? "").split(",").filter((a) => valid.has(a));
-  return { ...parseStay(sp), room: one(sp.room) ?? "", plan, addOns: picked };
+  const picked = (one(sp.addons) ?? "").split(",").filter((a) => /^[a-z0-9-]{1,40}$/.test(a)).slice(0, 20); // the dashboard rejects codes it doesn't know
+  return { ...parseStay(sp), room: one(sp.room) ?? "", addOns: picked };
 }
 
 export function stayQuery(s: Stay) {
@@ -50,7 +45,7 @@ export function stayQuery(s: Stay) {
 }
 
 export function selectionQuery(s: BookingSelection) {
-  const q = new URLSearchParams({ room: s.room, plan: s.plan, in: s.checkIn, out: s.checkOut, adults: String(s.adults), children: String(s.children) });
+  const q = new URLSearchParams({ room: s.room, in: s.checkIn, out: s.checkOut, adults: String(s.adults), children: String(s.children) });
   if (s.addOns.length) q.set("addons", s.addOns.join(","));
   return q.toString();
 }

@@ -1,32 +1,24 @@
-/**
- * Site-wide details. Everything in [brackets] is a placeholder to replace
- * with the client's real information.
- */
 export const site = {
   name: "Ambattu Rehoboth Stays",
   initial: "R",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  region: "[Region], Kerala",
-  locationLine: "[Village], [District], Kerala, 45 min from [Nearest airport]",
-  address: "[Full address], Kerala [PIN]",
-  phone: "+91 [PHONE]",
-  phoneHref: "tel:+910000000000",
-  whatsappNumber: "910000000000", // digits only, used for wa.me links
-  email: "[EMAIL]",
-  hosts: "[Host names]",
-  hostFirstName: "[Host]",
-  registration: "Approved by Kerala Tourism, [Grade / Reg. no.]",
-  rating: "[4.9]",
-  reviewCount: "[N]",
+  region: "Munnar, Kerala",
+  locationLine: "Nullatanni, Munnar, Kerala",
+  address: "Near St Michael's Syro-Malabar Church, Nullatanni, Munnar, Keralam 685612, India",
+  phone: "+91 83040 85273",
+  phoneHref: "tel:+918304085273",
+  whatsappNumber: "918304085273", // digits only, used for wa.me links
+  email: "info@ambatturehobothstays.com",
+      registration: "", // the owner sets this in the dashboard (Settings)
   checkInTime: "2 pm",
-  checkOutTime: "11 am",
+  checkOutTime: "12 noon",
   description:
-    "A family-run homestay in Kerala. Home-cooked meals, a few rooms, and hosts who show you the place the way locals live it.",
+    "Homestay in Munnar, Kerala: three rooms or the whole home, room only. Book direct online with live prices and instant availability.",
   social: {
     instagram: "#",
     facebook: "#",
-    youtube: "#",
-    maps: "#",
+    youtube: "",
+    maps: "https://www.google.com/maps/search/?api=1&query=10.0872785,77.0580267", // pin from the owner's Google Maps link (listed there as "Nirmala Homestay")
   },
 } as const;
 
