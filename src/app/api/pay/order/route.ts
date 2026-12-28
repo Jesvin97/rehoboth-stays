@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   }
 
   const q = quote({
-    roomSlug: body.room, plan: body.plan, checkIn: body.checkIn, checkOut: body.checkOut,
+    roomSlug: body.room, checkIn: body.checkIn, checkOut: body.checkOut,
     adults: body.adults, children: body.children, addOns: body.addOns, coupon: body.coupon,
   });
   if (!q.ok) return NextResponse.json({ error: q.error }, { status: 400 });
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   // 1. Dashboard: price + hold the dates (409 if someone else has them).
   const g = body.guest;
   const hold = await dashboard<{ code: string; total: number }>("POST", "/api/public/holds", {
-    roomSlug: body.room, plan: body.plan, checkIn: body.checkIn, checkOut: body.checkOut, adults: body.adults, children: body.children,
+    roomSlug: body.room, checkIn: body.checkIn, checkOut: body.checkOut, adults: body.adults, children: body.children,
     services: body.addOns, coupon: body.coupon ?? undefined, consent: body.consent === true, noticeVersion: PRIVACY_VERSION,
     guest: { name: g.name, phone: g.phone, email: g.email, bookingFor: g.bookingFor, otherName: g.otherName, otherPhone: g.otherPhone, gstin: g.gstin, company: g.company, requests: g.requests, message: g.message },
   });

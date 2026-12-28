@@ -6,17 +6,16 @@ import { useEffect, useState } from "react";
  * Which rooms are booked for the chosen dates. Refreshes every minute and whenever the tab is
  * opened again, so dates freed by a cancellation show up without the visitor reloading.
  */
-export function useUnavailableRooms(checkIn: string, checkOut: string): { unavailable: string[]; loaded: boolean } {
-  const [state, setState] = useState<{ key: string; unavailable: string[] }>({ key: "", unavailable: [] });
+export function useUnavailableRooms(checkIn: string, checkOut: string): { unavailable: string[]; rates: Record<string, number>; loaded: boolean } {
+  const [state, setState] = useState<{ key: string; unavailable: string[]; rates: Record<string, number> }>({ key: "", unavailable: [], rates: {} });
   const key = `${checkIn}|${checkOut}`;
 
   useEffect(() => {
-    if (!checkIn || !checkOut) return;
     let stop = false;
     const load = async () => {
-      const res = await fetch(`/api/availability?in=${checkIn}&out=${checkOut}`, { cache: "no-store" }).catch(() => null);
+      const res = await fetch(checkIn && checkOut ? `/api/availability?in=${checkIn}&out=${checkOut}` : "/api/availability", { cache: "no-store" }).catch(() => null);
       const data = await res?.json().catch(() => null);
-      if (!stop && res?.ok && Array.isArray(data?.unavailable)) setState({ key, unavailable: data.unavailable });
+      if (!stop && res?.ok && Array.isArray(data?.unavailable)) setState({ key, unavailable: data.unavailable, rates: data.rates ?? {} });
     };
     load();
     const timer = setInterval(load, 60_000);
@@ -29,7 +28,8 @@ export function useUnavailableRooms(checkIn: string, checkOut: string): { unavai
     };
   }, [checkIn, checkOut, key]);
 
-  return { unavailable: state.key === key ? state.unavailable : [], loaded: state.key === key };
+  const fresh = state.key === key;
+  return { unavailable: fresh ? state.unavailable : [], rates: fresh ? state.rates : {}, loaded: fresh };
 }
 
 /** Date ranges already booked for one room, for showing on the room page. */

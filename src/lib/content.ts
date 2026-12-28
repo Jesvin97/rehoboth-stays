@@ -72,7 +72,7 @@ export const reviews = [
 export const faqs = [
   { q: "How do we reach the homestay?", a: "[Nearest airport and station, drive time, road condition, and pickup charges.]" },
   { q: "Is there mobile network and Wi-Fi?", a: "[Which carriers work, Wi-Fi speed, and whether it suits remote work.]" },
-  { q: "Are meals included?", a: "Breakfast is included with every stay. Choose the all-meals plan when you book, or ask us for lunch and dinner during your stay." },
+  { q: "Are meals included?", a: "No. Rooms are booked on a room-only basis and we don't serve breakfast, lunch or dinner." },
   { q: "Can we bring children or pets?", a: "[Child policy, extra bed charges, and pet rules.]" },
   {
     q: "What is the cancellation policy?",

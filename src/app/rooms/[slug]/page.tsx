@@ -9,7 +9,6 @@ import { Photo } from "@/components/ui/Photo";
 import { amenities, getRoom, rooms } from "@/lib/rooms";
 import { parseSelection, type SearchParams } from "@/lib/booking-params";
 import { faqs, houseRules } from "@/lib/content";
-import { inr } from "@/lib/pricing";
 
 export function generateStaticParams() {
   return rooms.map((r) => ({ slug: r.slug }));
@@ -83,7 +82,6 @@ export default async function RoomPage({
                 <Photo src={r.photos[0].src} tone={r.photos[0].tone} className="h-[72px] w-24 shrink-0" sizes="96px" />
                 <div>
                   <strong>{r.name}</strong>
-                  <div className="text-sm text-muted">From {inr(r.rates.bb)} / night</div>
                 </div>
               </Link>
             ))}

@@ -1,9 +1,6 @@
-import type { PlanId } from "./rooms";
-
 /** What the browser sends when it asks the server to start a payment. */
 export type CheckoutRequest = {
   room: string;
-  plan: PlanId;
   checkIn: string;
   checkOut: string;
   adults: number;
@@ -32,7 +29,6 @@ export function isCheckoutRequest(x: unknown): x is CheckoutRequest {
   const g = r.guest as Record<string, unknown> | undefined;
   return (
     typeof r.room === "string" &&
-    (r.plan === "bb" || r.plan === "meals") &&
     typeof r.checkIn === "string" &&
     typeof r.checkOut === "string" &&
     typeof r.adults === "number" &&

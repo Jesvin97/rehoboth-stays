@@ -43,7 +43,7 @@ export default function HomePage() {
               <p className="font-display text-[clamp(26px,2.6vw,34px)] font-medium italic leading-snug text-ink">
                 &ldquo;[A line from the hosts, what they hope every guest feels when they leave.]&rdquo;
               </p>
-              <p className="text-ink-soft">[What a day here feels like, breakfast on the verandah, an estate walk, dinner cooked in the family kitchen.]</p>
+              <p className="text-ink-soft">[What a day here feels like, a quiet morning on the verandah, an estate walk.]</p>
               <div className="flex items-center gap-4 border-t border-line pt-5">
                 <div className="h-14 w-14 rounded-full bg-sage" aria-hidden="true" />
                 <div>
@@ -89,32 +89,6 @@ export default function HomePage() {
       </section>
 
       {/* Dining */}
-      <section id="dining" className="bg-forest text-white">
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="group overflow-hidden">
-            <Photo label="Banana-leaf meal on the dining table" tone="#56705f" dark className="h-full min-h-[460px]" zoom />
-          </div>
-          <div className="flex flex-col justify-center gap-6 px-6 py-20 sm:px-14 lg:px-20">
-            <h2 className="h2 text-white">From our kitchen to your banana leaf</h2>
-            <div className="ornament justify-start text-gold-light before:hidden after:bg-gold-light" aria-hidden="true">✦</div>
-            <p className="text-[17px] text-white/85">[Breakfast is included with every stay. Lunch and dinner are cooked to order, vegetarian, Syrian Christian, Malabar or seafood menus, served family-style.]</p>
-            <ul className="grid grid-cols-1 gap-4 border-t border-white/15 pt-6 sm:grid-cols-3">
-              {[
-                ["Breakfast", "[Puttu, appam, fruit from the garden]"],
-                ["Kerala sadya", "[On request, ₹[PRICE] pp]"],
-                ["Dinner", "[Family-style, ₹[PRICE] pp]"],
-              ].map(([t, d]) => (
-                <li key={t} className="flex flex-col gap-1">
-                  <span className="font-display text-[22px]">{t}</span>
-                  <span className="text-sm text-white/75">{d}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-
       {/* Around us */}
       <section id="around" className="bg-paper">
         <div className="container-x py-28">

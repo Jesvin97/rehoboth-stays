@@ -44,5 +44,5 @@ export async function dashboard<T = Record<string, unknown>>(method: "GET" | "PO
 /** A failure worth retrying later (network trouble or a server error), as opposed to a refusal. */
 export const isTransient = (r: { ok: false; status: number }) => r.status === 0 || r.status >= 500;
 
-/** The booking code format the dashboard issues, e.g. HS-2611-A1B2C3. */
-export const DASHBOARD_CODE = /^HS-\d{4}-[0-9A-F]{6}$/;
+/** The booking code format the dashboard issues, e.g. RS-AB12CD. */
+export const DASHBOARD_CODE = /^[A-Z0-9]{1,4}-[0-9A-HJ-NP-Z]{6}$/;

@@ -12,7 +12,7 @@ export const site = {
   phone: "+91 [PHONE]",
   phoneHref: "tel:+910000000000",
   whatsappNumber: "910000000000", // digits only, used for wa.me links
-  email: "[EMAIL]",
+  email: "info@ambatturehobothstays.com",
   hosts: "[Host names]",
   hostFirstName: "[Host]",
   registration: "Approved by Kerala Tourism, [Grade / Reg. no.]",
@@ -21,7 +21,7 @@ export const site = {
   checkInTime: "2 pm",
   checkOutTime: "11 am",
   description:
-    "A family-run homestay in Kerala. Home-cooked meals, a few rooms, and hosts who show you the place the way locals live it.",
+    "A family-run homestay in Kerala. Three rooms, and hosts who show you the place the way locals live it.",
   social: {
     instagram: "#",
     facebook: "#",

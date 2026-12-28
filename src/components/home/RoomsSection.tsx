@@ -35,7 +35,7 @@ export function useSavedRooms() {
 export function RoomsSection({ query = "", centered = false, checkIn = "", checkOut = "" }: { query?: string; centered?: boolean; checkIn?: string; checkOut?: string }) {
   const [filter, setFilter] = useState<FilterId>("all");
   const { saved, toggle } = useSavedRooms();
-  const { unavailable } = useUnavailableRooms(checkIn, checkOut);
+  const { unavailable, rates, loaded } = useUnavailableRooms(checkIn, checkOut);
   const list = rooms.filter((r) => filter === "all" || r.tags.includes(filter));
 
   return (
@@ -57,7 +57,7 @@ export function RoomsSection({ query = "", centered = false, checkIn = "", check
       </div>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
         {list.map((r) => (
-          <RoomCard key={r.slug} room={r} query={query} booked={unavailable.includes(r.slug)} saved={saved.includes(r.slug)} onToggleSave={() => toggle(r.slug)} />
+          <RoomCard key={r.slug} room={r} query={query} booked={unavailable.includes(r.slug)} rate={loaded ? (rates[r.slug] ?? r.demoRate) : undefined} saved={saved.includes(r.slug)} onToggleSave={() => toggle(r.slug)} />
         ))}
       </div>
       <p className={`text-sm text-muted ${centered ? "text-center" : ""}`} aria-live="polite">

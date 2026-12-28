@@ -75,7 +75,7 @@ const cfState = async () => (await fetch(`http://127.0.0.1:${CF}/__state`)).json
 const PHONE = "9876543210";
 const guest = (over = {}) => ({ name: "Asha Nair", phone: PHONE, email: "asha@example.com", bookingFor: "self", requests: [], message: "", ...over });
 const order = (room, inDays, nights = 2, over = {}) => ({
-  room, plan: "bb", checkIn: addDays(today(), inDays), checkOut: addDays(today(), inDays + nights), adults: 2, children: 0, addOns: [], coupon: null, consent: true, guest: guest(), ...over,
+  room, checkIn: addDays(today(), inDays), checkOut: addDays(today(), inDays + nights), adults: 2, children: 0, addOns: [], coupon: null, consent: true, guest: guest(), ...over,
 });
 const stayQuery = (inDays, nights = 2) => `in=${addDays(today(), inDays)}&out=${addDays(today(), inDays + nights)}`;
 const dbq = (sql, ...p) => { const d = new DatabaseSync(dbFile); try { return d.prepare(sql).all(...p); } finally { d.close(); } };
@@ -87,6 +87,7 @@ try {
   const common = { CASHFREE_APP_ID: CF_APP, CASHFREE_SECRET_KEY: CF_SECRET, CASHFREE_ENV: "sandbox", CASHFREE_API_BASE: `http://127.0.0.1:${CF}` };
   const dashEnv = { ...common, DATABASE_FILE: dbFile, WEBSITE_API_SECRET: SECRET, SESSION_SECRET: crypto.randomBytes(32).toString("hex"), DATA_KEY: crypto.randomBytes(32).toString("hex"), MFA_REQUIRED: "false", SQLITE_DRIVER: "node", NODE_ENV: "development", APP_TIMEZONE: IST };
   execFileSync("node", [path.join(dashboardDir, "node_modules/tsx/dist/cli.mjs"), "scripts/seed-catalog.ts"], { cwd: dashboardDir, env: { ...process.env, ...dashEnv }, stdio: "pipe" });
+  { const d = new DatabaseSync(dbFile); d.prepare("INSERT INTO settings(key,value) VALUES('auto_refund_online','1') ON CONFLICT(key) DO UPDATE SET value='1'").run(); d.close(); }
   const next = (dir) => path.join(dir, "node_modules/next/dist/bin/next");
   start("dashboard", "node", [next(dashboardDir), "dev", "-p", String(DASH)], dashboardDir, dashEnv);
   start("website", "node", [next(websiteDir), "dev", "-p", String(WEB)], websiteDir, {
@@ -98,29 +99,36 @@ try {
   // ===== 1. availability and prices =====
   let r = await web("GET", `/api/availability?${stayQuery(40)}`);
   check("availability: nothing booked yet", r.status === 200 && r.json?.unavailable?.length === 0, JSON.stringify(r.json));
+  const setRate = (n) => { const d = new DatabaseSync(dbFile); d.prepare("UPDATE rooms SET base_price=? WHERE slug='room-1'").run(n); d.close(); };
+  setRate(3000);
+  r = await web("POST", "/api/quote", { room: "room-1", checkIn: addDays(today(), 40), checkOut: addDays(today(), 42), adults: 2, children: 0, addOns: [], coupon: null });
+  check("dynamic price: a rate the owner changes in the dashboard shows on the website at once (3,000 x 2 + 5% GST = 6,300)", r.json?.total === 6300, JSON.stringify(r.json));
+  r = await web("GET", "/api/availability");
+  check("'from' prices come from the dashboard, and the whole home is the sum of the three rooms (3,000 + 2,500 + 2,500)", r.json?.rates?.["room-1"] === 3000 && r.json?.rates?.["whole-home"] === 8000, JSON.stringify(r.json));
+  setRate(2500);
 
   // ===== 2. start a payment: the dashboard prices and holds the dates =====
-  const o1 = order("heritage-room", 40, 2, { addOns: ["pickup"] });
+  const o1 = order("room-1", 40, 2, { addOns: ["pickup"] });
   r = await web("POST", "/api/pay/order", o1);
   const A = r.json;
-  check("order: live payment started with a dashboard booking code", r.status === 200 && A?.mode === "live" && /^HS-\d{4}-[0-9A-F]{6}$/.test(A?.ref) && !!A?.paymentSessionId, JSON.stringify(r.json));
-  check("price parity: website quote = dashboard total (₹4,500 x 2 + ₹1,800 pickup, +5% GST = ₹11,340)", A?.amount === 11340, `amount ${A?.amount}`);
+  check("order: live payment started with a dashboard booking code", r.status === 200 && A?.mode === "live" && /^RS-[0-9A-HJ-NP-Z]{6}$/.test(A?.ref) && !!A?.paymentSessionId, JSON.stringify(r.json));
+  check("the price charged is the dashboard price (₹2,500 x 2 + ₹1,800 pickup, +5% GST = ₹7,140)", A?.amount === 7140, `amount ${A?.amount}`);
   const st1 = await cfState();
   const cfOrder = st1.orders.find((x) => x.order_id === A?.ref);
-  check("Cashfree order was created for exactly that total, with the booking code as its id", cfOrder?.order_amount === 11340 && cfOrder?.order_currency === "INR", JSON.stringify(cfOrder));
+  check("Cashfree order was created for exactly that total, with the booking code as its id", cfOrder?.order_amount === 7140 && cfOrder?.order_currency === "INR", JSON.stringify(cfOrder));
   const dbk = await dash("GET", `/api/public/bookings/${A?.ref}`);
   check("dashboard holds it as pending (not confirmed yet)", dbk.status === 200 && dbk.json?.booking?.status === "pending" && dbk.json?.booking?.confirmed === false, JSON.stringify(dbk.json));
 
   // ===== 3. the dates now show as booked; nobody else can take them =====
   r = await web("GET", `/api/availability?${stayQuery(40)}`);
-  check("availability: heritage room and whole home show as booked", JSON.stringify([...(r.json?.unavailable ?? [])].sort()) === JSON.stringify(["heritage-room", "whole-home"]), JSON.stringify(r.json));
-  r = await web("GET", "/api/availability?room=heritage-room");
+  check("availability: room 1 and whole home show as booked", JSON.stringify([...(r.json?.unavailable ?? [])].sort()) === JSON.stringify(["room-1", "whole-home"]), JSON.stringify(r.json));
+  r = await web("GET", "/api/availability?room=room-1");
   check("booked ranges list the held dates (no guest details)", r.json?.booked?.some((b) => b.from === addDays(today(), 40)) && !JSON.stringify(r.json).includes("Asha"), JSON.stringify(r.json));
-  r = await web("POST", "/api/pay/order", order("heritage-room", 40, 2, { guest: guest({ name: "Other Guest", phone: "9123456780" }) }));
+  r = await web("POST", "/api/pay/order", order("room-1", 40, 2, { guest: guest({ name: "Other Guest", phone: "9123456780" }) }));
   check("a second guest for the same room and dates is refused (409)", r.status === 409, `${r.status} ${JSON.stringify(r.json)}`);
   r = await web("POST", "/api/pay/order", order("whole-home", 41, 2, { guest: guest({ name: "Big Group", phone: "9123456781" }) }));
   check("the whole home clashes with the held room (409)", r.status === 409, `${r.status}`);
-  r = await web("POST", "/api/pay/order", order("family-suite", 40, 2, { guest: guest({ name: "Third Guest", phone: "9123456782" }) }));
+  r = await web("POST", "/api/pay/order", order("room-3", 40, 2, { guest: guest({ name: "Third Guest", phone: "9123456782" }) }));
   check("a different room for the same dates is fine", r.status === 200 && r.json?.mode === "live", `${r.status} ${JSON.stringify(r.json)}`);
 
   // ===== 4. pay: browser verify confirms; webhook is harmless =====
@@ -130,7 +138,7 @@ try {
   r = await web("POST", "/api/pay/verify", { ref: A.ref });
   check("verify after paying: confirmed", r.status === 200 && r.json?.ok === true, `${r.status} ${JSON.stringify(r.json)}`);
   const conf = await dash("GET", `/api/public/bookings/${A.ref}`);
-  check("dashboard now shows it confirmed and paid in full", conf.json?.booking?.confirmed === true && conf.json?.booking?.paid === 11340 && !!conf.json?.booking?.provider?.paymentId, JSON.stringify(conf.json));
+  check("dashboard now shows it confirmed and paid in full", conf.json?.booking?.confirmed === true && conf.json?.booking?.paid === 7140 && !!conf.json?.booking?.provider?.paymentId, JSON.stringify(conf.json));
   const rawEvent = JSON.stringify({ type: "PAYMENT_SUCCESS_WEBHOOK", data: { order: { order_id: A.ref } } });
   const wts = String(Date.now());
   const wsig = crypto.createHmac("sha256", CF_SECRET).update(wts + rawEvent).digest("base64");
@@ -141,32 +149,32 @@ try {
   r = await web("GET", `/book/confirmed?ref=${A.ref}`);
   const html = r.text.replace(/<!-- -->/g, "");
   check("confirmation page shows the saved booking (first name only, masked phone)", r.status === 200 && html.includes("See you soon, Asha!") && html.includes("XXXXXX3210") && !html.includes(PHONE) && !html.includes("asha@example.com"), `${r.status} name:${html.includes("See you soon, Asha!")} masked:${html.includes("XXXXXX3210")}`);
-  r = await web("GET", "/book/confirmed?ref=HS-2611-ABCDEF");
+  r = await web("GET", "/book/confirmed?ref=RS-ABCDEF");
   check("confirmation page for an unknown or unpaid booking redirects away", r.status === 307, `${r.status}`);
 
   // ===== 5. cancellation: right phone, refund by days before check-in, refunded once =====
   r = await web("POST", "/api/cancel", { ref: A.ref, phone: "9000000000", action: "preview" });
   check("cancel: wrong phone number is refused", r.status === 404, `${r.status}`);
   r = await web("POST", "/api/cancel", { ref: A.ref, phone: PHONE, action: "preview" });
-  check("cancel preview: 40 days before check-in = 75% back (₹8,505)", r.status === 200 && r.json?.percent === 75 && r.json?.refund === 8505 && r.json?.canCancel === true && r.json?.status === "paid", JSON.stringify(r.json));
+  check("cancel preview: 40 days before check-in = 75% back (₹5,355)", r.status === 200 && r.json?.percent === 75 && r.json?.refund === 5355 && r.json?.canCancel === true && r.json?.status === "paid", JSON.stringify(r.json));
   r = await web("POST", "/api/cancel", { ref: A.ref, phone: PHONE, action: "confirm" });
-  check("cancel: refund of ₹8,505 sent through Cashfree", r.status === 200 && r.json?.refund === 8505 && r.json?.refundStatus === "paid", JSON.stringify(r.json));
+  check("cancel: refund of ₹5,355 sent through Cashfree", r.status === 200 && r.json?.refund === 5355 && r.json?.refundStatus === "paid", JSON.stringify(r.json));
   let st = await cfState();
   const rA = st.refunds.filter((x) => x.order_id === A.ref);
-  check("Cashfree received exactly one refund, for that amount", rA.length === 1 && rA[0].refund_amount === 8505, JSON.stringify(rA));
+  check("Cashfree received exactly one refund, for that amount", rA.length === 1 && rA[0].refund_amount === 5355, JSON.stringify(rA));
   r = await web("POST", "/api/cancel", { ref: A.ref, phone: PHONE, action: "confirm" });
   st = await cfState();
   check("cancelling again does not refund twice", r.status === 200 && r.json?.alreadyCancelled === true && st.refunds.filter((x) => x.order_id === A.ref).length === 1, JSON.stringify(r.json));
   r = await web("GET", `/api/availability?${stayQuery(40)}`);
-  check("the cancelled dates are open again on the website at once (only the other guest's family suite hold remains)", JSON.stringify(r.json?.unavailable?.sort()) === JSON.stringify(["family-suite", "whole-home"]), JSON.stringify(r.json));
+  check("the cancelled dates are open again on the website at once (only the other guest's room 3 hold remains)", JSON.stringify(r.json?.unavailable?.sort()) === JSON.stringify(["room-3", "whole-home"]), JSON.stringify(r.json));
 
   // ===== 6. race: pays after the hold lapsed and someone else took the dates =====
   const raceIn = 70;
-  r = await web("POST", "/api/pay/order", order("plantation-cottage", raceIn, 2, { guest: guest({ name: "Slow Payer", phone: "9111111111" }) }));
+  r = await web("POST", "/api/pay/order", order("room-2", raceIn, 2, { guest: guest({ name: "Slow Payer", phone: "9111111111" }) }));
   const slow = r.json;
   check("race: first guest holds the dates", r.status === 200 && slow?.ref, JSON.stringify(r.json));
   dbrun("UPDATE bookings SET hold_expires_at=datetime('now','-2 minutes') WHERE code=?", slow.ref); // their hold lapses
-  r = await web("POST", "/api/pay/order", order("plantation-cottage", raceIn, 2, { guest: guest({ name: "Quick Payer", phone: "9222222222" }) }));
+  r = await web("POST", "/api/pay/order", order("room-2", raceIn, 2, { guest: guest({ name: "Quick Payer", phone: "9222222222" }) }));
   const quick = r.json;
   check("race: a second guest can take the lapsed dates", r.status === 200 && quick?.ref, JSON.stringify(r.json));
   await payOnCashfree(quick.ref);
@@ -177,19 +185,19 @@ try {
   st = await cfState();
   const rs = st.refunds.filter((x) => x.order_id === slow.ref);
   check("race: the late payer is told the dates were taken and refunded in full, automatically", r.status === 409 && r.json?.refunded === true && rs.length === 1 && rs[0].refund_amount === slow.amount, `${r.status} ${JSON.stringify(r.json)} ${JSON.stringify(rs)}`);
-  const holders = dbq("SELECT COUNT(*) c FROM bookings b JOIN rooms r ON r.id=b.room_id WHERE r.slug='plantation-cottage' AND b.check_in=? AND b.status IN ('confirmed','pending')", addDays(today(), raceIn));
+  const holders = dbq("SELECT COUNT(*) c FROM bookings b JOIN rooms r ON r.id=b.room_id WHERE r.slug='room-2' AND b.check_in=? AND b.status IN ('confirmed','pending')", addDays(today(), raceIn));
   check("race: exactly one booking holds those dates (no double booking)", holders[0].c === 1, JSON.stringify(holders));
 
   // ===== 7. dates rules =====
-  r = await web("POST", "/api/pay/order", order("family-suite", -1));
+  r = await web("POST", "/api/pay/order", order("room-3", -1));
   check("a check-in in the past is refused", r.status === 400, `${r.status} ${JSON.stringify(r.json)}`);
   r = await web("POST", "/api/pay/order", order("whole-home", 0, 1, { guest: guest({ name: "Same Day", phone: "9333333333" }) }));
   check("a same-day booking (check-in today) is allowed", r.status === 200 && r.json?.mode === "live", `${r.status} ${JSON.stringify(r.json)}`);
-  r = await web("POST", "/api/pay/order", order("heritage-room", 90, 2, { consent: false }));
+  r = await web("POST", "/api/pay/order", order("room-1", 90, 2, { consent: false }));
   check("no consent, no booking (400)", r.status === 400, `${r.status}`);
 
   // ===== 8. last-minute cancellation (inside 3 days) keeps everything =====
-  r = await web("POST", "/api/pay/order", order("heritage-room", 1, 2, { guest: guest({ name: "Late Planner", phone: "9444444444" }) }));
+  r = await web("POST", "/api/pay/order", order("room-1", 1, 2, { guest: guest({ name: "Late Planner", phone: "9444444444" }) }));
   const late = r.json;
   check("last-minute booking (check-in tomorrow) is created", r.status === 200 && !!late?.ref, `${r.status} ${JSON.stringify(r.json)}`);
   await payOnCashfree(late.ref);
@@ -205,14 +213,14 @@ try {
   check("callback request without consent is refused", r.status === 400, `${r.status}`);
 
   // ===== 10. the signed connection cannot be abused =====
-  let d = await dash("GET", `/api/public/booked?room=heritage-room`, undefined, { unsigned: true });
+  let d = await dash("GET", `/api/public/booked?room=room-1`, undefined, { unsigned: true });
   check("dashboard API without a signature is refused (401)", d.status === 401, `${d.status}`);
-  d = await dash("GET", `/api/public/booked?room=heritage-room`, undefined, { secret: "x".repeat(64) });
+  d = await dash("GET", `/api/public/booked?room=room-1`, undefined, { secret: "x".repeat(64) });
   check("dashboard API with the wrong key is refused (401)", d.status === 401, `${d.status}`);
-  d = await dash("GET", `/api/public/booked?room=heritage-room`, undefined, { ts: String(Math.floor(Date.now() / 1000) - 3600) });
+  d = await dash("GET", `/api/public/booked?room=room-1`, undefined, { ts: String(Math.floor(Date.now() / 1000) - 3600) });
   check("dashboard API with an old request is refused (401)", d.status === 401, `${d.status}`);
-  const first = await dash("GET", `/api/public/booked?room=heritage-room`);
-  const replay = await fetch(`http://localhost:${DASH}/api/public/booked?room=heritage-room`, { headers: first.headers });
+  const first = await dash("GET", `/api/public/booked?room=room-1`);
+  const replay = await fetch(`http://localhost:${DASH}/api/public/booked?room=room-1`, { headers: first.headers });
   check("a valid request works once and cannot be replayed", first.status === 200 && replay.status === 401, `${first.status}/${replay.status}`);
   d = await dash("POST", `/api/public/bookings/${A.ref}/payment`, { orderId: String(cfOrder.cf_order_id), paymentId: "forged", amount: 1 });
   check("the website cannot confirm a booking with the wrong amount", d.status === 409, `${d.status} ${JSON.stringify(d.json)}`);

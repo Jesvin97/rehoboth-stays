@@ -9,7 +9,6 @@ import { Photo } from "../ui/Photo";
 
 export function PriceSummary({
   room,
-  planName,
   checkIn,
   checkOut,
   guestLabel,
@@ -18,7 +17,6 @@ export function PriceSummary({
   onCoupon,
 }: {
   room: Room;
-  planName: string;
   checkIn: string;
   checkOut: string;
   guestLabel: string;
@@ -49,7 +47,6 @@ export function PriceSummary({
           <div className="flex flex-col gap-0.5">
             <span className="text-[13px] text-muted">Homestay, {site.region}</span>
             <strong className="text-lg">{room.name}</strong>
-            <span className="text-sm text-ink-soft">{planName}</span>
           </div>
         </div>
         <div className="flex flex-col gap-1 border-t border-line-soft pt-3.5 text-[15px]">

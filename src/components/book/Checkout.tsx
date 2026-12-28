@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { plans, type Room } from "@/lib/rooms";
-import { addOns, inr, quote } from "@/lib/pricing";
+import { useState } from "react";
+import type { Room } from "@/lib/rooms";
+import { addOns, inr } from "@/lib/pricing";
+import { useQuote } from "@/lib/use-quote";
 import { addDays, formatShort, nightsBetween, todayIST } from "@/lib/dates";
 import { RefundTimeline } from "../ui/RefundTimeline";
 import { houseRules } from "@/lib/content";
@@ -20,7 +21,7 @@ import { ChevronLeft, Lock } from "../ui/Icons";
 import { PriceSummary } from "./PriceSummary";
 import { MockGateway } from "./MockGateway";
 
-const REQUESTS = ["Early check-in", "Late check-out", "Celebrating something", "Vegetarian meals", "Airport pickup", "Ground-floor room"];
+const REQUESTS = ["Early check-in", "Late check-out", "Celebrating something", "Airport pickup", "Ground-floor room"];
 
 type OrderResponse =
   | { mode: "mock"; ref: string; orderId: string; amount: number }
@@ -67,11 +68,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const [mock, setMock] = useState<OrderResponse | null>(null);
 
   const digits = phone; // already cleaned to at most 10 digits as the guest types
-  const plan = plans.find((p) => p.id === initial.plan)!;
-  const q = useMemo(() => {
-    const r = quote({ roomSlug: room.slug, plan: initial.plan, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
-    return r.ok ? r : null;
-  }, [room.slug, initial.plan, initial.addOns, checkIn, checkOut, adults, children, coupon]);
+  const { q } = useQuote({ roomSlug: room.slug, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
   const datesValid = nightsBetween(checkIn, checkOut) >= 1 && checkIn >= today;
   const guestLabel = `${adults} ${adults === 1 ? "adult" : "adults"}${children ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}`;
 
@@ -120,7 +117,6 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
     const p = new URLSearchParams({
       ref,
       room: room.slug,
-      plan: initial.plan,
       in: checkIn,
       out: checkOut,
       adults: String(adults),
@@ -164,7 +160,6 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
     setPaying(true);
     const body: CheckoutRequest = {
       room: room.slug,
-      plan: initial.plan,
       checkIn,
       checkOut,
       adults,
@@ -291,19 +286,19 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
             </div>
             {editGuests ? (
               <div className="animate-fade-up flex flex-col gap-3 rounded-xl bg-paper p-3.5">
-                <Stepper label="Adults" hint="13+ years" value={adults} min={1} max={room.maxAdults} onChange={setAdults} />
-                <Stepper label="Children" hint="Under 12" value={children} min={0} max={room.maxChildren} onChange={setChildren} />
+                <Stepper label="Adults" hint="10+ years" value={adults} min={1} max={room.maxAdults} onChange={setAdults} />
+                <Stepper label="Children" hint="Under 10" value={children} min={0} max={room.maxChildren} onChange={setChildren} />
                 <span className="text-[13px] text-muted">
-                  This room sleeps {room.baseOccupancy} in the base price, up to {room.maxAdults} adults. Each extra adult is charged per night.
+                  Up to {room.maxAdults} adults and {room.maxChildren} children under 10. For a third adult, please call us.
                 </span>
               </div>
             ) : null}
 
             <div className="flex items-start justify-between gap-4 border-t border-line-soft pt-4">
               <div>
-                <div className="font-semibold">Room &amp; plan</div>
+                <div className="font-semibold">Room</div>
                 <div className="text-ink-soft">
-                  {room.name}, {plan.name}
+                  {room.name}
                   {initial.addOns.length ? `, ${addOns.filter((a) => initial.addOns.includes(a.id)).map((a) => a.name).join(", ")}` : ""}
                 </div>
               </div>
@@ -467,7 +462,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
         </div>
 
         <aside aria-label="Price summary" className="w-full flex-[1_1_340px] lg:sticky lg:top-24 lg:max-w-[420px]">
-          <PriceSummary room={room} planName={plan.name} checkIn={checkIn} checkOut={checkOut} guestLabel={guestLabel} q={q} coupon={coupon} onCoupon={setCoupon} />
+          <PriceSummary room={room} checkIn={checkIn} checkOut={checkOut} guestLabel={guestLabel} q={q} coupon={coupon} onCoupon={setCoupon} />
         </aside>
       </div>
 

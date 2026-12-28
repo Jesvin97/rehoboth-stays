@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { dashboard, dashboardConfigured } from "@/lib/dashboard-api";
-import { nightsBetween, parseISO, todayIST } from "@/lib/dates";
+import { addDays, nightsBetween, parseISO, todayIST } from "@/lib/dates";
 import { getRoom } from "@/lib/rooms";
 
 /**
@@ -26,13 +26,17 @@ export async function GET(req: Request) {
     return r.ok ? NextResponse.json({ booked: r.data.booked }, { headers: NO_STORE }) : unknown();
   }
 
-  const checkIn = url.searchParams.get("in") ?? "";
-  const checkOut = url.searchParams.get("out") ?? "";
+  // With no dates this still answers with today's rates (for "from" prices); `unavailable` is only meaningful when dates are given.
+  const given = url.searchParams.has("in");
+  const checkIn = url.searchParams.get("in") ?? todayIST();
+  const checkOut = url.searchParams.get("out") ?? addDays(checkIn, 1);
   if (!parseISO(checkIn) || !parseISO(checkOut) || nightsBetween(checkIn, checkOut) < 1 || nightsBetween(checkIn, checkOut) > 30 || checkOut <= todayIST()) {
     return NextResponse.json({ error: "Invalid dates." }, { status: 400, headers: NO_STORE });
   }
-  const q = new URLSearchParams({ checkIn, checkOut, adults: "1", children: "0", plan: "bb" });
-  const r = await dashboard<{ rooms: { slug: string; available: boolean; reason?: string }[] }>("GET", `/api/public/availability?${q.toString()}`);
+  const q = new URLSearchParams({ checkIn, checkOut, adults: "1", children: "0", });
+  const r = await dashboard<{ rooms: { slug: string; available: boolean; reason?: string; quote: { nights: number; roomAmount: number } | null }[] }>("GET", `/api/public/availability?${q.toString()}`);
   if (!r.ok) return unknown();
-  return NextResponse.json({ unavailable: r.data.rooms.filter((x) => !x.available && x.reason === "booked").map((x) => x.slug) }, { headers: NO_STORE });
+  const rates = Object.fromEntries(r.data.rooms.filter((x) => x.quote?.nights).map((x) => [x.slug, Math.round(x.quote!.roomAmount / x.quote!.nights)]));
+  const unavailable = given ? r.data.rooms.filter((x) => !x.available && x.reason === "booked").map((x) => x.slug) : [];
+  return NextResponse.json({ unavailable, rates }, { headers: NO_STORE });
 }

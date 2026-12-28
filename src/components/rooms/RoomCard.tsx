@@ -12,6 +12,7 @@ export function RoomCard({
   room,
   query,
   booked = false,
+  rate,
   saved,
   onToggleSave,
 }: {
@@ -19,6 +20,8 @@ export function RoomCard({
   query?: string;
   /** True when the room is already booked for the dates being searched. */
   booked?: boolean;
+  /** Nightly rate from the dashboard; the owner sets it in the dashboard. */
+  rate?: number;
   saved: boolean;
   onToggleSave: () => void;
 }) {
@@ -63,7 +66,7 @@ export function RoomCard({
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-line-soft pt-4">
           <span className="whitespace-nowrap">
             <span className="block text-[13px] text-muted">From</span>
-            <strong className="font-display text-[26px] font-semibold leading-none">{inr(room.rates.bb)}</strong>
+            <strong className="font-display text-[26px] font-semibold leading-none">{rate ? inr(rate) : "…"}</strong>
             <span className="text-[13px] text-muted"> / night</span>
           </span>
           <Link href={href} className="btn-outline min-h-11 whitespace-nowrap px-5">{booked ? "See other dates" : "View details"}</Link>

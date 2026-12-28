@@ -1,10 +1,9 @@
-import { EXTRA_ADULT_PER_NIGHT, getRoom, type PlanId } from "./rooms";
+import { getRoom } from "./rooms";
 import { nightsBetween, parseISO, todayIST } from "./dates";
 
 /**
- * Pricing is shared by the browser (to show the summary) and the server
- * (to create the Cashfree order). The server ALWAYS recalculates — never
- * trust an amount sent from the browser.
+ * Prices come from the dashboard (the owner sets them there). This file only holds the add-on/coupon labels, the
+ * demo-mode fallback `quote()`, and `fromDashboard()`, which reshapes the dashboard's answer for the screens.
  */
 
 /** GST on room tariff. 5% applies to rooms up to ₹7,500/night — confirm with the client's accountant. */
@@ -27,7 +26,6 @@ export type CouponCode = (typeof coupons)[number]["code"];
 
 export type QuoteInput = {
   roomSlug: string;
-  plan: PlanId;
   checkIn: string;
   checkOut: string;
   adults: number;
@@ -77,12 +75,11 @@ export function quote(input: QuoteInput): Quote | QuoteError {
   if (input.adults < 1 || input.adults > room.maxAdults) return { ok: false, error: `This room takes up to ${room.maxAdults} adults.` };
   if (input.children < 0 || input.children > room.maxChildren) return { ok: false, error: `This room takes up to ${room.maxChildren} children.` };
 
-  const nightlyRate = room.rates[input.plan];
-  if (!nightlyRate) return { ok: false, error: "Unknown rate plan." };
-
+  // Demo-mode price only: with the dashboard connected, /api/quote answers with the dashboard's own price.
+  const nightlyRate = room.demoRate;
   const roomTotal = nightlyRate * nights;
-  const extraAdults = Math.max(0, input.adults - room.baseOccupancy);
-  const extraAdultTotal = extraAdults * EXTRA_ADULT_PER_NIGHT * nights;
+  const extraAdults = 0;
+  const extraAdultTotal = 0;
 
   const addOnLines = addOns
     .filter((a) => input.addOns.includes(a.id))
@@ -104,6 +101,17 @@ export function quote(input: QuoteInput): Quote | QuoteError {
   const total = taxable + gst;
 
   return { ok: true, nights, nightlyRate, roomTotal, extraAdults, extraAdultTotal, addOnLines, addOnTotal, coupon, couponError, taxable, gst, total };
+}
+
+/** The dashboard's price answer, reshaped for the booking screens. */
+export type DashboardQuote = { nights: number; roomAmount: number; servicesAmount: number; discount: number; gst: number; total: number; couponError?: string; couponCode?: string };
+export function fromDashboard(d: DashboardQuote, addOnIds: string[]): Quote {
+  return {
+    ok: true, nights: d.nights, nightlyRate: Math.round(d.roomAmount / d.nights), roomTotal: d.roomAmount, extraAdults: 0, extraAdultTotal: 0,
+    addOnLines: addOns.filter((a) => addOnIds.includes(a.id)).map((a) => ({ id: a.id, name: a.name, price: a.price })), addOnTotal: d.servicesAmount,
+    coupon: d.couponCode ? { code: d.couponCode, discount: d.discount } : null, couponError: d.couponError ?? null,
+    taxable: d.total - d.gst, gst: d.gst, total: d.total,
+  };
 }
 
 export function inr(n: number): string {
