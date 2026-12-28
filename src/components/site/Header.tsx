@@ -8,9 +8,9 @@ import { Close, Menu } from "../ui/Icons";
 
 const nav = [
   { href: "/#story", label: "The Home" },
-  { href: "/rooms", label: "Stay" },
-  { href: "/#experiences", label: "Experiences" },
-  { href: "/#around", label: "Getting Here" },
+  { href: "/rooms", label: "Rooms" },
+  { href: "/#faq", label: "FAQs" },
+  { href: "/#callback", label: "Contact" },
 ];
 
 /**
@@ -47,8 +47,8 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         <div className="container-x flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
           <span className={`max-sm:hidden ${clear ? "text-white/85" : "text-muted"}`}>{site.locationLine}</span>
           <div className="flex flex-wrap gap-5">
-            <a href={site.phoneHref} className={`no-underline ${clear ? "text-white/85 hover:text-white" : "text-muted hover:text-accent"}`}>{site.phone}</a>
-            <a href={whatsappLink()} target="_blank" rel="noreferrer" className={`no-underline ${clear ? "text-white/85 hover:text-white" : "text-muted hover:text-accent"}`}>WhatsApp</a>
+            <a href={site.phoneHref} className={`py-1 no-underline ${clear ? "text-white/85 hover:text-white" : "text-muted hover:text-accent"}`}>{site.phone}</a>
+            <a href={whatsappLink()} target="_blank" rel="noreferrer" className={`py-1 no-underline ${clear ? "text-white/85 hover:text-white" : "text-muted hover:text-accent"}`}>WhatsApp</a>
           </div>
         </div>
       </div>
@@ -60,7 +60,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             <Link
               key={n.href}
               href={n.href}
-              className={`relative text-[13px] font-medium no-underline after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform hover:after:scale-x-100 ${
+              className={`relative py-2 text-sm font-medium no-underline after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform hover:after:scale-x-100 ${
                 clear ? "text-white hover:text-white" : "text-ink hover:text-accent"
               }`}
             >

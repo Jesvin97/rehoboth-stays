@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.description,
+  keywords: ["homestay in Munnar", "Munnar homestay", "Kerala homestay", "family rooms in Munnar", "book direct Munnar stay", "Idukki homestay"],
   openGraph: {
     title: site.name,
     description: site.description,
@@ -20,6 +21,19 @@ export const metadata: Metadata = {
   },
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LodgingBusiness",
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  telephone: site.phone,
+  email: site.email,
+  address: { "@type": "PostalAddress", streetAddress: "Near St Michael's Syro-Malabar Church, Nullatanni", addressLocality: "Munnar", addressRegion: "Kerala", postalCode: "685612", addressCountry: "IN" },
+  geo: { "@type": "GeoCoordinates", latitude: 10.0872785, longitude: 77.0580267 },
+  image: `${site.url}/photos/house-front.jpg`,
+};
+
 export const viewport: Viewport = {
   themeColor: "#1f6b66",
 };
@@ -27,7 +41,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {children}
+      </body>
     </html>
   );
 }

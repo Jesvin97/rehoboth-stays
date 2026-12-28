@@ -3,14 +3,11 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { Hero } from "@/components/home/Hero";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { RoomsSection } from "@/components/home/RoomsSection";
-import { Experiences } from "@/components/home/Experiences";
-import { AroundUs } from "@/components/home/AroundUs";
 import { Reviews } from "@/components/home/Reviews";
 import { Faq } from "@/components/home/Faq";
 import { Callback } from "@/components/home/Callback";
 import { Photo } from "@/components/ui/Photo";
 import { faqs } from "@/lib/content";
-import { site } from "@/lib/site";
 
 function SectionTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
@@ -30,30 +27,17 @@ export default function HomePage() {
       {/* Welcome */}
       <section id="story" className="pt-28">
         <div className="container-x flex flex-col gap-16 pb-24">
-          <SectionTitle title="Not a hotel. Our home, opened to a few guests at a time.">
-            [2 to 3 sentences on the house, the family and the land, when it was built, who lives here, and why you began hosting.]
+          <SectionTitle title="A quiet stay in Munnar">
+            Three rooms, a garden and a verandah, near St Michael&apos;s Syro-Malabar Church, Nullatanni. Book one room, or the whole home.
           </SectionTitle>
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="group row-span-2 overflow-hidden"><Photo label="Hosts on the verandah" className="h-full min-h-[420px]" zoom /></div>
-              <div className="group overflow-hidden"><Photo label="Kitchen" className="h-[202px]" zoom /></div>
-              <div className="group overflow-hidden"><Photo label="House exterior" className="h-[202px]" zoom /></div>
-            </div>
-            <div className="flex flex-col gap-5">
-              <p className="font-display text-[clamp(26px,2.6vw,34px)] font-medium italic leading-snug text-ink">
-                &ldquo;[A line from the hosts, what they hope every guest feels when they leave.]&rdquo;
-              </p>
-              <p className="text-ink-soft">[What a day here feels like, a quiet morning on the verandah, an estate walk.]</p>
-              <div className="flex items-center gap-4 border-t border-line pt-5">
-                <div className="h-14 w-14 rounded-full bg-sage" aria-hidden="true" />
-                <div>
-                  <div className="font-display text-xl font-medium">{site.hosts}</div>
-                  <div className="text-[13px] text-muted">Your hosts</div>
-                </div>
-              </div>
-              <Link href="/rooms" className="more-link mt-2">Explore the rooms</Link>
-            </div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className="group row-span-2 overflow-hidden"><Photo label="The house" src="/photos/house-front.jpg" className="h-full min-h-[420px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Verandah" src="/photos/verandah-seating.jpg" className="h-[202px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Garden" src="/photos/garden-fountain.jpg" className="h-[202px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Courtyard" src="/photos/courtyard-path.jpg" className="h-[202px]" zoom /></div>
+            <div className="group overflow-hidden"><Photo label="Entrance" src="/photos/house-front-gate.jpg" className="h-[202px]" zoom /></div>
           </div>
+          <div className="flex justify-center"><Link href="/rooms" className="more-link">Explore the rooms</Link></div>
         </div>
       </section>
 
@@ -67,8 +51,8 @@ export default function HomePage() {
       {/* Rooms */}
       <section id="rooms">
         <div className="container-x flex flex-col gap-14 py-28">
-          <SectionTitle title="Rooms & cottages">
-            Each room is different, pick the one that suits how you travel.
+          <SectionTitle title="Rooms">
+            Three identical rooms, or take the whole home. Room only.
           </SectionTitle>
           <RoomsSection centered />
           <div className="flex justify-center">
@@ -77,24 +61,6 @@ export default function HomePage() {
         </div>
       </section>
 
-
-      {/* Experiences */}
-      <section id="experiences">
-        <div className="container-x flex flex-col gap-14 py-28">
-          <SectionTitle title="Explore more of the estate">
-            Unhurried things to do, most of them without leaving the home.
-          </SectionTitle>
-          <Experiences />
-        </div>
-      </section>
-
-      {/* Dining */}
-      {/* Around us */}
-      <section id="around" className="bg-paper">
-        <div className="container-x py-28">
-          <AroundUs />
-        </div>
-      </section>
 
       {/* Reviews */}
       <section aria-label="Guest reviews">
@@ -105,9 +71,9 @@ export default function HomePage() {
 
       {/* Gallery */}
       <section aria-label="Gallery" className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
-        {["Instagram 1", "Instagram 2", "Instagram 3", "Instagram 4", "Instagram 5"].map((l, i) => (
-          <div key={l} className={`group overflow-hidden ${i === 4 ? "max-lg:hidden" : ""}`}>
-            <Photo label={l} className="aspect-square" zoom />
+        {["house-at-dawn", "garden-flower-bed", "verandah-lanterns", "courtyard-plant-wall", "garden-room-entrance"].map((f, i) => (
+          <div key={f} className={`group overflow-hidden ${i === 4 ? "max-lg:hidden" : ""}`}>
+            <Photo label="Ambattu Rehoboth Stays" src={`/photos/${f}.jpg`} className="aspect-square" zoom />
           </div>
         ))}
       </section>

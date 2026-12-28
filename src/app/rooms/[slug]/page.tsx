@@ -6,7 +6,7 @@ import { RoomGallery } from "@/components/rooms/RoomGallery";
 import { RoomBooking } from "@/components/rooms/RoomBooking";
 import { Faq } from "@/components/home/Faq";
 import { Photo } from "@/components/ui/Photo";
-import { amenities, getRoom, rooms } from "@/lib/rooms";
+import { getRoom, rooms } from "@/lib/rooms";
 import { getCatalog } from "@/lib/catalog";
 import { mergeRoom } from "@/lib/catalog-merge";
 import { parseSelection, type SearchParams } from "@/lib/booking-params";
@@ -56,13 +56,6 @@ export default async function RoomPage({
             </ul>
             <p className="mt-2 text-lg text-ink-soft">{room.description}</p>
           </div>
-
-          <section className="flex flex-col gap-4 border-t border-line-soft pt-8">
-            <h2 className="font-display text-[26px] font-medium">In the room</h2>
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-3 text-ink-soft sm:grid-cols-2">
-              {amenities.map((a) => <li key={a}>{a}</li>)}
-            </ul>
-          </section>
 
           <section className="flex flex-col gap-4 border-t border-line-soft pt-8">
             <h2 className="font-display text-[26px] font-medium">House rules</h2>

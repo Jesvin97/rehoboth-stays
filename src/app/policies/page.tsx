@@ -7,8 +7,8 @@ import { getCatalog } from "@/lib/catalog";
 import { site, PRIVACY_VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Policies",
-  description: "Cancellation policy, house rules and privacy at Ambattu Rehoboth Stays.",
+  title: "Cancellation, house rules and privacy",
+  description: "Cancellation and refund policy, house rules and privacy at Ambattu Rehoboth Stays, a homestay in Munnar, Kerala.",
 };
 
 export const dynamic = "force-dynamic"; // reads the owner's refund policy from the dashboard
@@ -68,7 +68,7 @@ export default async function PoliciesPage() {
           <ul className="flex flex-col gap-2 pl-5 text-ink-soft [&>li]:list-disc">
             <li><strong>Booking:</strong> your name, mobile number, email, dates and requests, plus a GST number and company name if you give them. We use these to confirm and manage your stay, contact you about it, and issue invoices.</li>
             <li><strong>Callback request:</strong> your name and mobile number, to call you back about a stay.</li>
-            <li><strong>At check-in:</strong> a government ID, as the law requires of guest accommodation. [Confirm with the host: how it is recorded and kept.]</li>
+            <li><strong>At check-in:</strong> a government ID, as the law requires of guest accommodation. It is recorded only to meet that requirement and is not used for anything else.</li>
           </ul>
           <h3 className="font-display text-xl font-medium">Who we share it with</h3>
           <p className="text-ink-soft">
@@ -76,15 +76,15 @@ export default async function PoliciesPage() {
           </p>
           <h3 className="font-display text-xl font-medium">How long we keep it</h3>
           <p className="text-ink-soft">
-            [Booking records: 3 years, for accounts and tax. Callback requests: 90 days. Confirm these periods with the host.] After that we delete the data.
+            We keep booking records for as long as the law requires for accounts and tax, and callback requests for 90 days. After that we delete the data.
           </p>
           <h3 className="font-display text-xl font-medium">Your rights</h3>
           <p className="text-ink-soft">
-            You can ask to see the data we hold about you, correct it, have it deleted, or withdraw your consent at any time. Withdrawing consent does not affect what we did before. Write to <a href={`mailto:${site.email}`}>{site.email}</a> or call {site.phone}; we aim to reply within [7] days.
+            You can ask to see the data we hold about you, correct it, have it deleted, or withdraw your consent at any time. Withdrawing consent does not affect what we did before. Write to <a href={`mailto:${site.email}`}>{site.email}</a> or call {site.phone}; we aim to reply within 7 days.
           </p>
           <h3 className="font-display text-xl font-medium">Complaints</h3>
           <p className="text-ink-soft">
-            Contact our grievance officer, [Name], at <a href={`mailto:${site.email}`}>{site.email}</a>. If you are not satisfied, you can complain to the Data Protection Board of India.
+            Write to us with any privacy complaint at <a href={`mailto:${site.email}`}>{site.email}</a>. If you are not satisfied, you can complain to the Data Protection Board of India.
           </p>
         </section>
       </div>

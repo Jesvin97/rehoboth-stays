@@ -21,7 +21,7 @@ Without Cashfree keys the checkout runs in **mock mode**: a test payment window 
 | `/` | Homepage — hero slideshow + availability search, story, rooms (filter, save), experiences, food, offers (copy code), around us, reviews, FAQ, WhatsApp chat |
 | `/rooms` | All rooms with date and guest search |
 | `/rooms/[slug]` | Room detail — gallery, rate plans, add-ons, live price card |
-| `/book` | Checkout — edit trip, OTP login, guest details, GST invoice, coupons, full payment via Cashfree, cancellation timeline |
+| `/book` | Checkout — edit trip, guest details, GST invoice, coupons, full payment via Cashfree, cancellation timeline |
 | `/book/confirmed` | Confirmation |
 | `/policies` | Payment & cancellation, house rules, privacy |
 
@@ -49,7 +49,7 @@ The booking dashboard ("Homestay Desk", a separate project) owns rooms, prices, 
 
 ## Still needed
 
-- A real OTP provider (`api/otp/*`)
+- A real mobile-number OTP (needs an SMS provider with DLT registration; removed for now because the old stub accepted any code)
 - WhatsApp/email confirmations after payment
 - The admin dashboard
 

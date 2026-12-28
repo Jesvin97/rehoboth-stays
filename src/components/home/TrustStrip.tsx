@@ -1,23 +1,23 @@
-/** Voye-style trust strip: icon + big number + label. Values are placeholders. */
+/** Voye-style trust strip: icon + big number + label. Only facts the owner confirmed. */
 const items = [
   {
-    value: "[N] rooms",
-    label: "Private & family-run",
+    value: "3 rooms",
+    label: "Private, book one or the whole home",
     icon: <path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6" />,
   },
   {
-    value: "[N] acres",
-    label: "Of [coffee / spice] estate",
+    value: "Room only",
+    label: "No meals, nothing extra to pay",
     icon: <path d="M12 21c-4-3-7-7-7-11a7 7 0 0 1 14 0c0 4-3 8-7 11zM12 21V10" />,
   },
   {
-    value: "Since [Year]",
-    label: "Hosting guests",
+    value: "Quiet hours",
+    label: "10 pm to 5 am",
     icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   },
   {
-    value: "[4.9] / 5",
-    label: "[N] guest reviews",
+    value: "Pay online",
+    label: "Cancel online, refund by days",
     icon: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
   },
 ];

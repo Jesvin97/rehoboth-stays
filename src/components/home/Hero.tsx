@@ -92,12 +92,12 @@ export function Hero() {
         <div className="absolute inset-0 bg-linear-to-b from-night/55 via-night/15 via-40% to-night/60" aria-hidden="true" />
 
         <div className="relative flex max-w-[860px] flex-col items-center gap-6 px-4 pb-40 pt-36">
-          <p className="text-[13px] font-medium text-gold-light">A family home in {site.region}</p>
+          <p className="text-[13px] font-medium text-gold-light">A homestay in {site.region}</p>
           <h1 className="font-display text-[clamp(44px,7vw,92px)] font-medium leading-[1.02] text-white">
-            Where the estate wakes up with you
+            Homestay in Munnar, Kerala
           </h1>
           <div className="ornament text-gold-light before:bg-gold-light after:bg-gold-light" aria-hidden="true">✦</div>
-          <p className="max-w-[560px] text-lg font-light text-white/90">[One line on what makes this home special.]</p>
+          <p className="max-w-[560px] text-lg font-light text-white/90">A quiet stay in three rooms, or the whole home. Room only, book direct online.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link href="/#story" className="btn-light">Discover the home</Link>
           </div>
