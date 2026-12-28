@@ -19,8 +19,9 @@ export const faqs = [
   { q: "How do I pay?", a: "The full amount is paid online when you book, through Cashfree, UPI, cards, net banking or wallets. Nothing is due at check-in." },
 ];
 
-export const houseRules = [
-  `Check-in from 2 pm, check-out by 12 noon`,
+/** The house rules; check-in and check-out times come from the dashboard (Settings). */
+export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => [
+  `Check-in from ${property?.checkIn ?? "2 pm"}, check-out by ${property?.checkOut ?? "12 noon"}`,
   "Every guest must send an Aadhaar card or another government ID to info@ambatturehobothstays.com before arrival",
   "No pets",
   "No smoking",

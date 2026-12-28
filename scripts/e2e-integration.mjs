@@ -106,11 +106,12 @@ try {
   r = await web("GET", "/api/availability");
   check("'from' prices come from the dashboard, and the whole home is the sum of the three rooms (3,000 + 2,500 + 2,500)", r.json?.rates?.["room-1"] === 3000 && r.json?.rates?.["whole-home"] === 8000, JSON.stringify(r.json));
   setRate(2500);
-  { const d = new DatabaseSync(dbFile); d.prepare("UPDATE settings SET value='2' WHERE key='gateway_fee_pct'").run(); d.close(); }
+  { const d = new DatabaseSync(dbFile); d.prepare("UPDATE settings SET value='2' WHERE key='gateway_fee_pct'").run(); d.prepare("UPDATE settings SET value='3 pm' WHERE key='checkin_time'").run(); d.close(); }
   r = await web("GET", "/api/catalog");
   check("add-ons, gateway fee and refund tiers come from the dashboard (no add-on is typed into the website)", r.json?.services?.some((x) => x.code === "pickup" && x.price === 1800) && r.json?.gatewayFeePct === 2 && r.json?.cancellation?.[0]?.refundPct === 75, JSON.stringify(r.json));
   r = await web("GET", "/policies");
   check("the policies page states the gateway-fee deduction from the dashboard setting", /gateway fee \(2%/.test(String(r.text ?? r.body ?? "")), String(r.status));
+  check("check-in time set in the dashboard reaches the website's house rules", r.json === null && /Check-in from 3 pm/.test(String(r.text)), String(r.status));
   { const d = new DatabaseSync(dbFile); d.prepare("UPDATE settings SET value='0' WHERE key='gateway_fee_pct'").run(); d.close(); }
 
   // ===== 2. start a payment: the dashboard prices and holds the dates =====

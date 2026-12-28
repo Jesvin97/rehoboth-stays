@@ -10,7 +10,7 @@ import { getRoom, rooms } from "@/lib/rooms";
 import { getCatalog } from "@/lib/catalog";
 import { mergeRoom } from "@/lib/catalog-merge";
 import { parseSelection, type SearchParams } from "@/lib/booking-params";
-import { faqs, houseRules } from "@/lib/content";
+import { faqs, houseRulesFor } from "@/lib/content";
 
 export function generateStaticParams() {
   return rooms.map((r) => ({ slug: r.slug }));
@@ -60,7 +60,7 @@ export default async function RoomPage({
           <section className="flex flex-col gap-4 border-t border-line-soft pt-8">
             <h2 className="font-display text-[26px] font-medium">House rules</h2>
             <ul className="grid grid-cols-1 gap-x-6 gap-y-2 pl-5 text-ink-soft sm:grid-cols-2 [&>li]:list-disc">
-              {houseRules.map((r) => <li key={r}>{r}</li>)}
+              {houseRulesFor(catalog.property).map((r) => <li key={r}>{r}</li>)}
             </ul>
           </section>
         </RoomBooking>

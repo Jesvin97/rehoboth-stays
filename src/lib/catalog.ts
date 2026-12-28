@@ -10,7 +10,7 @@ const demo: Catalog = {
   services: [],
   gst: { mode: "flat", flatPct: 5 },
   gatewayFeePct: 0,
-  property: { registration: "", instagram: "", facebook: "", maps: "" },
+  property: { checkIn: "2 pm", checkOut: "12 noon", registration: "", instagram: "", facebook: "", maps: "" },
   rooms: [],
   cancellation: refundTiers.map((t) => ({ daysBefore: t.minDaysBefore, refundPct: t.percent })),
 };

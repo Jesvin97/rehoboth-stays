@@ -10,7 +10,7 @@ import { tiersFrom } from "@/lib/cancellation";
 import { useQuote } from "@/lib/use-quote";
 import { addDays, formatShort, nightsBetween, todayIST } from "@/lib/dates";
 import { RefundTimeline } from "../ui/RefundTimeline";
-import { houseRules } from "@/lib/content";
+import { houseRulesFor } from "@/lib/content";
 import { site } from "@/lib/site";
 import type { BookingSelection } from "@/lib/booking-params";
 import type { CheckoutRequest } from "@/lib/booking-schema";
@@ -448,7 +448,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           <section className="card" aria-labelledby="rules-h">
             <h2 id="rules-h" className="font-display text-2xl font-medium">House rules</h2>
             <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 pl-5 text-ink-soft sm:grid-cols-2 [&>li]:list-disc">
-              {houseRules.map((r) => <li key={r}>{r}</li>)}
+              {houseRulesFor(catalog?.property).map((r) => <li key={r}>{r}</li>)}
             </ul>
             <label className="flex cursor-pointer items-start gap-2.5 border-t border-line-soft pt-4">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-accent" />

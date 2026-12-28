@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
-import { houseRules } from "@/lib/content";
+import { houseRulesFor } from "@/lib/content";
 import { tiersFrom } from "@/lib/cancellation";
 import { getCatalog } from "@/lib/catalog";
 import { site, PRIVACY_VERSION } from "@/lib/site";
@@ -55,7 +55,7 @@ export default async function PoliciesPage() {
         <section id="rules" className="flex flex-col gap-4">
           <h2 className="font-display text-[28px] font-medium">House rules</h2>
           <ul className="flex flex-col gap-2 pl-5 text-ink-soft [&>li]:list-disc">
-            {houseRules.map((r) => <li key={r}>{r}</li>)}
+            {houseRulesFor(catalog.property).map((r) => <li key={r}>{r}</li>)}
           </ul>
         </section>
 
