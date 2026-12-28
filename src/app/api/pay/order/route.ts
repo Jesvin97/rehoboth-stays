@@ -3,7 +3,8 @@ import { quote } from "@/lib/pricing";
 import { getRoom } from "@/lib/rooms";
 import { todayIST } from "@/lib/dates";
 import { bookingRef, isCheckoutRequest } from "@/lib/booking-schema";
-import { cashfreeConfigured, cashfreeEnv, createOrder } from "@/lib/cashfree-server";
+import { cashfreeConfigured, cashfreeEnv, createOrder, mockPaymentsAllowed } from "@/lib/cashfree-server";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { dashboard, dashboardConfigured } from "@/lib/dashboard-api";
 import { PRIVACY_VERSION, site } from "@/lib/site";
 import { otpEnabled, tokenValid } from "@/lib/otp";
@@ -13,10 +14,17 @@ import { otpEnabled, tokenValid } from "@/lib/otp";
  * never trusted), then a Cashfree order is created for the FULL amount, using the booking code as the order id.
  */
 export async function POST(req: Request) {
+  // Each attempt can hold dates for 25 minutes, so limit how fast one person can start them.
+  const ip = clientIp(req);
+  const limitedIp = await rateLimit([{ name: "order-ip", max: 8, windowSec: 600, key: ip }]);
+  if (limitedIp) return limitedIp;
+
   const body = await req.json().catch(() => null);
   if (!isCheckoutRequest(body)) {
     return NextResponse.json({ error: "Please check your details and try again." }, { status: 400 });
   }
+  const limitedPhone = await rateLimit([{ name: "order-phone", max: 4, windowSec: 600, key: body.guest.phone }]);
+  if (limitedPhone) return limitedPhone;
   if (otpEnabled() && !tokenValid(body.guest.email.trim().toLowerCase(), body.otpToken)) {
     return NextResponse.json({ error: "Please verify your email first." }, { status: 403 });
   }
@@ -31,8 +39,12 @@ export async function POST(req: Request) {
   if (!q.ok) return NextResponse.json({ error: q.error }, { status: 400 });
   const room = getRoom(body.room)!;
 
-  // Demo mode (no Cashfree keys): nothing is saved and no money moves.
+  // Demo mode (no Cashfree keys): nothing is saved and no money moves. Refused on the live site.
   if (!cashfreeConfigured()) {
+    if (!mockPaymentsAllowed()) {
+      console.error("Cashfree keys are missing on the live site; refusing to run demo payments.");
+      return NextResponse.json({ error: "Online booking is temporarily unavailable. Please call us to book." }, { status: 503 });
+    }
     const ref = bookingRef();
     return NextResponse.json({ mode: "mock", ref, orderId: `order_mock_${ref}`, amount: q.total });
   }

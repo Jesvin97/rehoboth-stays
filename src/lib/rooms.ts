@@ -47,7 +47,7 @@ export const rooms: Room[] = [
       { label: "Room 1", tone: "#c9d3ca", src: "/photos/room-teak-bed.jpg" },
       { label: "Bed", tone: "#c9d3ca", src: "/photos/room-teak-bed-angle.jpg" },
       { label: "Entrance", tone: "#c9d3ca", src: "/photos/room-teak-entrance.jpg" },
-      { label: "Courtyard", tone: "#c9d3ca", src: "/photos/courtyard-plant-wall.jpg" },
+      { label: "Courtyard", tone: "#c9d3ca", src: "/photos/courtyard-red-path.jpg" },
       { label: "Verandah", tone: "#c9d3ca", src: "/photos/verandah-corridor.jpg" },
     ],
   },
@@ -59,8 +59,8 @@ export const rooms: Room[] = [
       { label: "Room 2", tone: "#c9d3ca", src: "/photos/garden-room-entrance.jpg" },
       { label: "Bedroom", tone: "#c9d3ca", src: "/photos/room-cot-1.jpg" },
       { label: "Bedroom, second bed", tone: "#c9d3ca", src: "/photos/room-cot-2.jpg" },
-      { label: "Garden", tone: "#c9d3ca", src: "/photos/garden-flower-bed.jpg" },
-      { label: "Sit-out garden", tone: "#c9d3ca", src: "/photos/garden-red-salvia.jpg" },
+      { label: "Garden", tone: "#c9d3ca", src: "/photos/garden-hibiscus-bed.jpg" },
+      { label: "Sit-out garden", tone: "#c9d3ca", src: "/photos/garden-salvia-uruli.jpg" },
     ],
   },
   {
@@ -92,10 +92,10 @@ export const rooms: Room[] = [
     tags: ["families"],
     demoRate: 7500, // = 3 x the room rate; the dashboard works this out from the rooms' rates
     photos: [
-      { label: "The house", tone: "#c9d3ca", src: "/photos/house-front.jpg" },
+      { label: "The house", tone: "#c9d3ca", src: "/photos/homestay-front-carport.jpg" },
       { label: "Front gate", tone: "#c9d3ca", src: "/photos/house-front-gate.jpg" },
       { label: "Verandah", tone: "#c9d3ca", src: "/photos/verandah-seating.jpg" },
-      { label: "Corridor", tone: "#c9d3ca", src: "/photos/verandah-corridor.jpg" },
+      { label: "The house from the garden", tone: "#c9d3ca", src: "/photos/homestay-through-garden.jpg" },
       { label: "Grounds", tone: "#c9d3ca", src: "/photos/courtyard-path.jpg" },
     ],
   },

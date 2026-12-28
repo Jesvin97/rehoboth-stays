@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { DASHBOARD_CODE, dashboard, dashboardConfigured } from "@/lib/dashboard-api";
 import { cashfreeConfigured } from "@/lib/cashfree-server";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const NOT_FOUND = { ok: false, error: "We couldn't find a booking with that ID and mobile number. Please check both and try again." };
 
@@ -17,9 +18,18 @@ type Cancelled = { refund: number; percent: number; refundStatus: "none" | "paid
  * Everything is decided by the dashboard from the dates; the browser can't choose the refund.
  */
 export async function POST(req: Request) {
+  // Stops anyone guessing booking IDs and phone numbers: limits per address, per booking ID and per phone.
+  const limitedIp = await rateLimit([{ name: "cancel-ip", max: 15, windowSec: 3600, key: clientIp(req) }]);
+  if (limitedIp) return limitedIp;
+
   const body = (await req.json().catch(() => null)) as { ref?: string; phone?: string; action?: string } | null;
   const code = body?.ref?.trim().toUpperCase() ?? "";
   const phone = body?.phone?.replace(/\D/g, "") ?? "";
+  const limitedTarget = await rateLimit([
+    { name: "cancel-ref", max: 6, windowSec: 3600, key: code },
+    { name: "cancel-phone", max: 10, windowSec: 3600, key: phone },
+  ]);
+  if (limitedTarget) return limitedTarget;
   if (!body || (body.action !== "preview" && body.action !== "confirm")) return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   if (!cashfreeConfigured() || !dashboardConfigured()) {
     return NextResponse.json({ ok: false, error: "Online cancellation is not available right now. Please call us." }, { status: 503 });

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { dashboard, dashboardConfigured } from "@/lib/dashboard-api";
 import { addDays, nightsBetween, parseISO, todayIST } from "@/lib/dates";
 import { getRoom } from "@/lib/rooms";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /**
  * Public availability, with no guest details, read live from the dashboard (the single source of truth).
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
 export async function GET(req: Request) {
+  const limited = await rateLimit([{ name: "availability-ip", max: 120, windowSec: 60, key: clientIp(req), memoryOnly: true }]);
+  if (limited) return limited;
   const url = new URL(req.url);
   // Without the dashboard (demo mode) everything shows as free.
   if (!dashboardConfigured()) return NextResponse.json({ unavailable: [], booked: [] }, { headers: NO_STORE });

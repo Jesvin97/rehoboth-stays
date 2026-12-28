@@ -3,6 +3,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { Hero } from "@/components/home/Hero";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { RoomsSection } from "@/components/home/RoomsSection";
+import { AroundUs } from "@/components/home/AroundUs";
 import { Reviews } from "@/components/home/Reviews";
 import { Faq } from "@/components/home/Faq";
 import { Callback } from "@/components/home/Callback";
@@ -62,6 +63,13 @@ export default function HomePage() {
       </section>
 
 
+      {/* Around us */}
+      <section id="around" className="bg-paper">
+        <div className="container-x py-28">
+          <AroundUs />
+        </div>
+      </section>
+
       {/* Reviews */}
       <section aria-label="Guest reviews">
         <div className="container-x py-28">
@@ -70,10 +78,17 @@ export default function HomePage() {
       </section>
 
       {/* Gallery */}
-      <section aria-label="Gallery" className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
-        {["house-at-dawn", "garden-flower-bed", "verandah-lanterns", "courtyard-plant-wall", "garden-room-entrance"].map((f, i) => (
-          <div key={f} className={`group overflow-hidden ${i === 4 ? "max-lg:hidden" : ""}`}>
-            <Photo label="Ambattu Rehoboth Stays" src={`/photos/${f}.jpg`} className="aspect-square" zoom />
+      <section aria-label="Gallery" className="grid grid-cols-2 gap-1 lg:grid-cols-3">
+        {[
+          { src: "/photos/homestay-front-carport.jpg", label: "Front of the homestay with the carport and red-tiled path" },
+          { src: "/photos/garden-salvia-uruli.jpg", label: "Red salvia flower bed beside a brass uruli" },
+          { src: "/photos/homestay-through-garden.jpg", label: "The red-roofed homestay seen through the garden" },
+          { src: "/photos/garden-hibiscus-bed.jpg", label: "Hibiscus and impatiens in the garden bed" },
+          { src: "/photos/homestay-front-fence.jpg", label: "The homestay entrance, decorated with hanging flower baskets" },
+          { src: "/photos/courtyard-red-path.jpg", label: "Red courtyard path and round garden table" },
+        ].map((g) => (
+          <div key={g.src} className="group overflow-hidden">
+            <Photo label={g.label} src={g.src} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 33vw" zoom />
           </div>
         ))}
       </section>
