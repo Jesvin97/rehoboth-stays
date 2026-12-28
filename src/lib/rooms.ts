@@ -22,17 +22,18 @@ export type Room = {
 };
 
 const roomShared = {
-  badges: ["Couple friendly", "Family friendly", "Wi-Fi"],
+  badges: ["Couple friendly", "Family friendly"],
   bedrooms: 1,
-  tagline: "[One line about the room.]",
-  description: "[Short paragraph: what you see when you wake up and what the room is like.]",
+  tagline: "A quiet, comfortable room for a couple or a small family.",
+  description:
+    "A comfortable room at Ambattu Rehoboth Stays in Munnar, for two adults and up to two children under 10. The house is quiet, with garden around it, and we keep quiet hours from 10 pm to 4 am. Rooms are booked on a room-only basis. Please email each guest's ID before you arrive.",
   baseOccupancy: 2,
   maxAdults: 2, // a third adult is at the owner's discretion, so it is not bookable online
   maxChildren: 2, // children under 10
-  sizeSqft: "[320]",
-  bed: "[Bed type]",
+  sizeSqft: "",
+  bed: "",
   view: "Garden view",
-  chips: ["2 adults + 2 children", "[Bed type]", "[320] sq ft", "Ensuite bath"],
+  chips: ["2 adults + 2 children (under 10)", "Room only", "Quiet hours 10 pm to 4 am"],
   tags: ["couples", "families"] as Room["tags"],
   demoRate: 2500,
 };
@@ -80,11 +81,11 @@ export const rooms: Room[] = [
     bedrooms: 3,
     name: "Whole Home",
     tagline: "All three rooms, for a family or group travelling together.",
-    description: "[Short paragraph: the whole house is yours, all three rooms plus the verandah and courtyard.]",
+    description: "Take all three rooms together for a family or group, with the verandah and courtyard to yourselves. The price is the three room rates combined. Room only; quiet hours from 10 pm to 4 am.",
     baseOccupancy: 6,
     maxAdults: 6,
     maxChildren: 6,
-    sizeSqft: "[2,400]",
+    sizeSqft: "",
     bed: "All three rooms",
     view: "Whole property",
     chips: ["All three rooms", "Verandah", "Courtyard"],

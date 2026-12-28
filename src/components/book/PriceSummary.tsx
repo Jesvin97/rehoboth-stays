@@ -5,6 +5,7 @@ import type { Room } from "@/lib/rooms";
 import { coupons, couponDiscount, inr, type Quote } from "@/lib/pricing";
 import { formatShort } from "@/lib/dates";
 import { site } from "@/lib/site";
+import { useCatalog } from "@/lib/use-catalog";
 import { Photo } from "../ui/Photo";
 
 export function PriceSummary({
@@ -24,6 +25,7 @@ export function PriceSummary({
   coupon: string | null;
   onCoupon: (code: string | null) => void;
 }) {
+  const registration = useCatalog()?.property.registration;
   const [typed, setTyped] = useState("");
   const [err, setErr] = useState("");
   const nights = q?.nights ?? 0;
@@ -112,7 +114,7 @@ export function PriceSummary({
       </div>
 
       <ul className="flex flex-col gap-1.5 px-1.5 text-[13px] text-muted">
-        <li>✓ {site.registration}</li>
+        {registration ? <li>✓ {registration}</li> : null}
         <li>✓ Instant confirmation on WhatsApp &amp; email</li>
         <li>✓ Talk to the host: {site.phone}</li>
       </ul>

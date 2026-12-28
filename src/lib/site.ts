@@ -15,7 +15,7 @@ export const site = {
   email: "info@ambatturehobothstays.com",
   hosts: "[Host names]",
   hostFirstName: "[Host]",
-  registration: "Approved by Kerala Tourism, [Grade / Reg. no.]",
+  registration: "", // the owner sets this in the dashboard (Settings)
   rating: "[4.9]",
   reviewCount: "[N]",
   checkInTime: "2 pm",
@@ -25,7 +25,7 @@ export const site = {
   social: {
     instagram: "#",
     facebook: "#",
-    youtube: "#",
+    youtube: "",
     maps: "https://www.google.com/maps/search/?api=1&query=10.0872785,77.0580267", // pin from the owner's Google Maps link (listed there as "Nirmala Homestay")
   },
 } as const;

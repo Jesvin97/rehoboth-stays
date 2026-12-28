@@ -61,7 +61,6 @@ export function RoomCard({
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
           <li>Up to {maxGuests} guests</li>
           <li>{room.bedrooms} {room.bedrooms === 1 ? "bedroom" : "bedrooms"}</li>
-          <li>{room.sizeSqft} sq ft</li>
         </ul>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-line-soft pt-4">
           <span className="whitespace-nowrap">

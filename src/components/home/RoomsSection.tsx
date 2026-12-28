@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { roomFilters } from "@/lib/content";
 import { rooms } from "@/lib/rooms";
+import { mergeRoom } from "@/lib/catalog-merge";
+import { useCatalog } from "@/lib/use-catalog";
 import { RoomCard } from "../rooms/RoomCard";
 import { useUnavailableRooms } from "@/lib/use-availability";
 
@@ -36,7 +38,8 @@ export function RoomsSection({ query = "", centered = false, checkIn = "", check
   const [filter, setFilter] = useState<FilterId>("all");
   const { saved, toggle } = useSavedRooms();
   const { unavailable, rates, loaded } = useUnavailableRooms(checkIn, checkOut);
-  const list = rooms.filter((r) => filter === "all" || r.tags.includes(filter));
+  const catalog = useCatalog();
+  const list = rooms.map((r) => mergeRoom(r, catalog)).filter((r) => filter === "all" || r.tags.includes(filter));
 
   return (
     <div className="flex flex-col gap-10">

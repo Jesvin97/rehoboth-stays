@@ -7,6 +7,8 @@ import { RoomBooking } from "@/components/rooms/RoomBooking";
 import { Faq } from "@/components/home/Faq";
 import { Photo } from "@/components/ui/Photo";
 import { amenities, getRoom, rooms } from "@/lib/rooms";
+import { getCatalog } from "@/lib/catalog";
+import { mergeRoom } from "@/lib/catalog-merge";
 import { parseSelection, type SearchParams } from "@/lib/booking-params";
 import { faqs, houseRules } from "@/lib/content";
 
@@ -27,11 +29,12 @@ export default async function RoomPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { slug } = await params;
-  const room = getRoom(slug);
-  if (!room) notFound();
+  const base = getRoom(slug);
+  if (!base) notFound();
+  const catalog = await getCatalog();
+  const room = mergeRoom(base, catalog);
   const sel = { ...parseSelection(await searchParams), room: room.slug };
-  const index = rooms.indexOf(room);
-  const others = rooms.filter((r) => r.slug !== room.slug);
+  const others = rooms.filter((r) => r.slug !== room.slug).map((r) => mergeRoom(r, catalog));
 
   return (
     <SiteShell>

@@ -34,6 +34,7 @@ export function Photo({
           fill
           sizes={sizes}
           priority={priority}
+          unoptimized={/^https?:\/\//.test(src)} // owner-supplied photo links bypass the optimizer
           className={`object-cover `}
         />
       </div>

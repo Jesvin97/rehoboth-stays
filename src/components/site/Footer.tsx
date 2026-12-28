@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { getCatalog } from "@/lib/catalog";
+import { siteLinks } from "@/lib/catalog-merge";
 import { Logo } from "./Logo";
 
 const cols = [
@@ -8,7 +10,8 @@ const cols = [
   { title: "Help", links: [{ href: "/#faq", label: "FAQs" }, { href: "/policies#cancellation", label: "Cancellation & refunds" }, { href: "/book/cancel", label: "Cancel a booking" }, { href: "/policies#rules", label: "House rules" }, { href: "/policies#privacy", label: "Privacy" }] },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const links = siteLinks(await getCatalog());
   return (
     <footer className="bg-night text-[15px] text-sage">
       <div className="container-x grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -17,7 +20,7 @@ export function Footer() {
           <span className="mt-3">{site.address}</span>
           <a href={site.phoneHref} className="text-sage no-underline hover:text-white">Reservations: {site.phone}</a>
           <a href={`mailto:${site.email}`} className="text-sage no-underline hover:text-white">{site.email}</a>
-          <span className="text-sm text-sage-dim">{site.registration}</span>
+          {links.registration ? <span className="text-sm text-sage-dim">{links.registration}</span> : null}
         </div>
         {cols.map((c) => (
           <div key={c.title} className="flex flex-col gap-2.5">
@@ -32,10 +35,9 @@ export function Footer() {
       <div className="container-x flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pb-10 pt-6 text-[13px] text-sage-dim">
         <span>© {new Date().getFullYear()} {site.name}. Payments secured by Cashfree.</span>
         <span className="flex flex-wrap gap-5">
-          <a href={site.social.instagram} className="text-sage-dim no-underline hover:text-white">Instagram</a>
-          <a href={site.social.facebook} className="text-sage-dim no-underline hover:text-white">Facebook</a>
-          <a href={site.social.youtube} className="text-sage-dim no-underline hover:text-white">YouTube</a>
-          <a href={site.social.maps} className="text-sage-dim no-underline hover:text-white">Google Maps</a>
+          {links.instagram ? <a href={links.instagram} className="text-sage-dim no-underline hover:text-white">Instagram</a> : null}
+          {links.facebook ? <a href={links.facebook} className="text-sage-dim no-underline hover:text-white">Facebook</a> : null}
+          {links.maps ? <a href={links.maps} className="text-sage-dim no-underline hover:text-white">Google Maps</a> : null}
         </span>
       </div>
     </footer>

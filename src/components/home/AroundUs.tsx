@@ -1,10 +1,14 @@
 "use client";
 
+import { useCatalog } from "@/lib/use-catalog";
+import { siteLinks } from "@/lib/catalog-merge";
+
 import { useState } from "react";
 import { places } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export function AroundUs() {
+  const catalog = useCatalog();
   const [active, setActive] = useState(0);
   const p = places[active];
   return (
@@ -36,7 +40,7 @@ export function AroundUs() {
         <div key={active} className="animate-fade-up flex flex-col gap-2 bg-white p-6 shadow-soft">
           <strong className="font-display text-[26px] font-medium">{p.name}</strong>
           <span className="text-muted">{p.time} by car from the homestay, {p.note}</span>
-          <a href={site.social.maps} className="more-link mt-1">Get directions</a>
+          <a href={siteLinks(catalog).maps || "#"} className="more-link mt-1">Get directions</a>
         </div>
       </div>
     </div>

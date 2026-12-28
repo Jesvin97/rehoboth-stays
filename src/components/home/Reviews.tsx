@@ -1,11 +1,15 @@
 "use client";
 
+import { useCatalog } from "@/lib/use-catalog";
+import { siteLinks } from "@/lib/catalog-merge";
+
 import { useState } from "react";
 import { reviews } from "@/lib/content";
 import { site } from "@/lib/site";
 import { ChevronLeft, ChevronRight } from "../ui/Icons";
 
 export function Reviews() {
+  const catalog = useCatalog();
   const [i, setI] = useState(0);
   const r = reviews[i];
   const arrow = "flex h-12 w-12 items-center justify-center border border-line text-ink transition-colors hover:border-accent hover:text-accent";
@@ -27,7 +31,7 @@ export function Reviews() {
           <ChevronRight size={18} />
         </button>
       </div>
-      <a href={site.social.maps} className="more-link">Read all {site.reviewCount} reviews on Google</a>
+      <a href={siteLinks(catalog).maps || "#"} className="more-link">Read all {site.reviewCount} reviews on Google</a>
     </div>
   );
 }

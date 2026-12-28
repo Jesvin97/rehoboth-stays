@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { CheckoutHeader } from "@/components/book/CheckoutHeader";
 import { Photo } from "@/components/ui/Photo";
 import { getRoom } from "@/lib/rooms";
+import { mergeRoom, siteLinks } from "@/lib/catalog-merge";
 import { inr } from "@/lib/pricing";
 import { formatShort } from "@/lib/dates";
 import { refundLabel, refundPercent, tiersFrom } from "@/lib/cancellation";
@@ -35,8 +36,10 @@ export default async function ConfirmedPage({ searchParams }: { searchParams: Pr
   const booking = saved?.ok ? saved.data.booking : null;
   if (live && !booking?.confirmed) redirect("/");
 
-  const room = getRoom(booking?.roomSlug ?? one(sp.room));
-  if (!room || !ref) redirect("/");
+  const catalog = await getCatalog();
+  const baseRoom = getRoom(booking?.roomSlug ?? one(sp.room));
+  if (!baseRoom || !ref) redirect("/");
+  const room = mergeRoom(baseRoom, catalog);
 
   const checkIn = booking?.checkIn ?? one(sp.in);
   const checkOut = booking?.checkOut ?? one(sp.out);
@@ -75,13 +78,13 @@ export default async function ConfirmedPage({ searchParams }: { searchParams: Pr
               <div><dt className="text-[13px] text-muted">Paid in full</dt><dd className="font-semibold">{inr(total)}</dd><dd className="break-all text-[13px] text-muted">{booking?.provider.paymentId ?? one(sp.pay)}</dd></div>
             </dl>
             <p className="border-t border-line-soft pt-3 text-sm text-muted">
-              Need to cancel? If you cancel today: {refundLabel(refundPercent(checkIn, todayIST(), tiersFrom((await getCatalog()).cancellation)))}. The earlier you cancel, the more you get back.{" "}
+              Need to cancel? If you cancel today: {refundLabel(refundPercent(checkIn, todayIST(), tiersFrom(catalog.cancellation)))}. The earlier you cancel, the more you get back.{" "}
               <Link href={`/book/cancel?ref=${ref}`} className="font-semibold">Cancel or see refund details</Link>.
             </p>
           </div>
 
           <div className="flex flex-wrap justify-center gap-2.5">
-            <a href={site.social.maps} className="btn-primary no-underline">Get directions</a>
+            <a href={siteLinks(catalog).maps || "#"} className="btn-primary no-underline">Get directions</a>
             <a href={`tel:${site.phoneHref.replace("tel:", "")}`} className="btn-outline no-underline">Call your host</a>
           </div>
           <Link href="/" className="font-semibold">Back to home</Link>
