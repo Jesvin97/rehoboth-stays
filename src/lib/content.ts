@@ -27,6 +27,8 @@ export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) 
   "No smoking",
   "No alcohol",
   "Quiet hours from 10 pm to 5 am",
+  "Guests must be 18 or older. Anyone under 18 without a parent needs a written consent letter from a parent",
+  "Room rates may change with availability and season",
 ];
 
 export const amenities = ["Free parking", "Free Wi-Fi", "Breakfast available", "Private check-in and check-out", "Car hire", "Hot water geyser"];
