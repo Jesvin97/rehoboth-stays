@@ -84,7 +84,7 @@ export default async function PoliciesPage() {
           </p>
           <h3 className="font-display text-xl font-medium">Complaints</h3>
           <p className="text-ink-soft">
-            Write to us with any privacy complaint at <a href={`mailto:${site.email}`}>{site.email}</a>. If you are not satisfied, you can complain to the Data Protection Board of India.
+            Write to us with any privacy complaint at <a href={`mailto:${site.email}`}>{site.email}</a>.
           </p>
         </section>
       </div>

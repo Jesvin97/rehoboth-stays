@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const limitedIp = await rateLimit([{ name: "cancel-ip", max: 15, windowSec: 3600, key: clientIp(req) }]);
   if (limitedIp) return limitedIp;
 
-  const body = (await req.json().catch(() => null)) as { ref?: string; phone?: string; action?: string } | null;
+  const body = (await req.json().catch(() => null)) as { ref?: string; phone?: string; action?: string; reason?: string } | null;
   const code = body?.ref?.trim().toUpperCase() ?? "";
   const phone = body?.phone?.replace(/\D/g, "") ?? "";
   const limitedTarget = await rateLimit([
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     });
   }
 
-  const r = await dashboard<Cancelled>("POST", "/api/public/cancel", { code, phone });
+  const r = await dashboard<Cancelled>("POST", "/api/public/cancel", { code, phone, reason: String(body.reason ?? "").slice(0, 200) });
   if (!r.ok) {
     if (r.status === 404) return NextResponse.json(NOT_FOUND, { status: 404 });
     if (r.status === 409) return NextResponse.json({ ok: false, error: r.error }, { status: 409 });

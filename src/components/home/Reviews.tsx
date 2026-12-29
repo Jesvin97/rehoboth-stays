@@ -2,16 +2,26 @@
 
 import { siteLinks } from "@/lib/catalog-merge";
 import { useCatalog } from "@/lib/use-catalog";
+import { reviews } from "@/lib/content";
 
-/** No review text is written here: guests read the real ones on Google. */
 export function Reviews() {
   const maps = siteLinks(useCatalog()).maps;
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col items-center gap-3 text-center">
-      <h2 className="h2">What guests say</h2>
+    <div className="flex flex-col items-center gap-5 text-center">
+      <h2 className="h2">Guest reviews</h2>
       {/* shortcut: rating typed from the Google listing on 29 Dec 2026; update it here when it changes. */}
-      <p className="font-display text-[28px]"><span aria-hidden="true" className="text-gold">★ </span>4.3 out of 5 on Google</p>
-      {maps ? <a href={maps} className="btn-outline" target="_blank" rel="noopener noreferrer">Read the reviews</a> : null}
+      <p className="font-display text-2xl"><span aria-hidden="true" className="text-gold">★ </span>4.3 out of 5 on Google</p>
+      {reviews.length ? (
+        <ul className="grid w-full grid-cols-1 gap-3 text-left md:grid-cols-3">
+          {reviews.map((r) => (
+            <li key={r.name} className="flex flex-col gap-3 bg-white p-5 shadow-soft">
+              <p className="text-ink-soft">{r.text}</p>
+              <strong className="mt-auto">{r.name}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {maps ? <a href={maps} className="more-link" target="_blank" rel="noopener noreferrer">All reviews on Google</a> : null}
     </div>
   );
 }

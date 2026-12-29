@@ -30,13 +30,14 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [sure, setSure] = useState(false);
+  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function call(action: "preview" | "confirm") {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref, phone, action }) }).catch(() => null);
+    const res = await fetch("/api/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref, phone, action, reason }) }).catch(() => null);
     const data = await res?.json().catch(() => null);
     setBusy(false);
     if (!res?.ok || !data?.ok) {
@@ -130,6 +131,13 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
                 )}
               </p>
               <RefundTimeline checkIn={preview.checkIn} today={new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })} />
+              <label className="field-label">
+                Why are you cancelling?
+                <select className="field" value={reason} onChange={(e) => setReason(e.target.value)}>
+                  <option value="">Choose a reason</option>
+                  {["Change of plans", "Dates changed", "Booked another stay", "Travel or weather problem", "Health or family reason", "Price", "Other"].map((x) => <option key={x}>{x}</option>)}
+                </select>
+              </label>
               <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-soft">
                 <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-accent" />
                 <span>
@@ -137,7 +145,7 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
                   {preview.refund > 0 ? `${inr(preview.refund)} will be refunded to my original payment method.` : "No refund applies."}
                 </span>
               </label>
-              <button type="button" className="btn-primary min-h-12 rounded-[3px]" disabled={!sure || busy} onClick={confirm}>
+              <button type="button" className="btn-primary min-h-12 rounded-[3px]" disabled={!sure || !reason || busy} onClick={confirm}>
                 {busy ? "Cancelling…" : preview.refund > 0 ? `Cancel and refund ${inr(preview.refund)}` : "Cancel booking"}
               </button>
             </>

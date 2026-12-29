@@ -26,7 +26,7 @@ export default function HomePage() {
 
       {/* Rooms */}
       <section id="rooms">
-        <div className="container-x flex flex-col gap-8 py-16">
+        <div className="container-x flex flex-col gap-6 py-10">
           <SectionTitle title="Rooms" />
           <RoomsSection />
         </div>
@@ -35,7 +35,7 @@ export default function HomePage() {
 
       {/* Welcome */}
       <section id="story" className="">
-        <div className="container-x flex flex-col gap-8 pb-16">
+        <div className="container-x flex flex-col gap-6 pb-10">
           <SectionTitle title="Our story">
             A family home in Nullatanni, a few minutes from Munnar town, with three rooms for travellers. Flowers line the
             red courtyard path, lanterns light the verandah, and St Michael&apos;s Church is next door. Come as a couple or
@@ -53,20 +53,20 @@ export default function HomePage() {
 
       {/* Around us */}
       <section id="around" className="bg-paper">
-        <div className="container-x py-16">
+        <div className="container-x py-10">
           <AroundUs />
         </div>
       </section>
 
       <section id="reviews" aria-label="Guest reviews">
-        <div className="container-x py-12">
+        <div className="container-x py-10">
           <Reviews />
         </div>
       </section>
 
       {/* FAQ */}
       <section id="faq">
-        <div className="mx-auto flex max-w-[880px] flex-col gap-8 px-4 py-16 sm:px-8">
+        <div className="mx-auto flex max-w-[880px] flex-col gap-8 px-4 py-10 sm:px-8">
           <SectionTitle title="Questions guests ask" />
           <Faq items={faqs} />
         </div>
@@ -74,7 +74,7 @@ export default function HomePage() {
 
       {/* Callback */}
       <section id="callback" className="bg-accent text-white">
-        <div className="container-x flex flex-col items-center gap-8 py-14 text-center">
+        <div className="container-x flex flex-col items-center gap-6 py-10 text-center">
           <div className="flex max-w-[640px] flex-col items-center gap-3">
             <h2 className="h2 text-white">Only a few rooms. Talk to your host.</h2>
             <p className="text-white/85">Leave your number and we&apos;ll call you back, or <Link href="/rooms" className="text-white underline hover:text-gold-light">book online</Link> now.</p>

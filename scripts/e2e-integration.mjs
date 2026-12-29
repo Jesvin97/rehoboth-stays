@@ -164,8 +164,9 @@ try {
   check("cancel: wrong phone number is refused", r.status === 404, `${r.status}`);
   r = await web("POST", "/api/cancel", { ref: A.ref, phone: PHONE, action: "preview" });
   check("cancel preview: 40 days before check-in = 75% back (₹5,355)", r.status === 200 && r.json?.percent === 75 && r.json?.refund === 5355 && r.json?.canCancel === true && r.json?.status === "paid", JSON.stringify(r.json));
-  r = await web("POST", "/api/cancel", { ref: A.ref, phone: PHONE, action: "confirm" });
+  r = await web("POST", "/api/cancel", { ref: A.ref, phone: PHONE, action: "confirm", reason: "Dates changed" });
   check("cancel: refund of ₹5,355 sent through Cashfree", r.status === 200 && r.json?.refund === 5355 && r.json?.refundStatus === "paid", JSON.stringify(r.json));
+  check("the guest's reason is saved in the dashboard", dbq("SELECT cancel_reason FROM bookings WHERE code=?", A.ref)[0]?.cancel_reason === "Cancelled online by the guest: Dates changed");
   let st = await cfState();
   const rA = st.refunds.filter((x) => x.order_id === A.ref);
   check("Cashfree received exactly one refund, for that amount", rA.length === 1 && rA[0].refund_amount === 5355, JSON.stringify(rA));

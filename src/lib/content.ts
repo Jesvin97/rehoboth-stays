@@ -29,6 +29,9 @@ export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) 
   "Quiet hours from 10 pm to 5 am",
 ];
 
+/** Real guest reviews only, copied word for word from the Google listing. */
+export const reviews: { name: string; text: string }[] = [];
+
 /** Road distances from the home's map pin (OpenStreetMap routing), rounded. */
 export const nearby = [
   { name: "Munnar bus stand", km: 2 },
