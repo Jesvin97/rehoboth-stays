@@ -31,15 +31,15 @@ async function hit(key: string, windowSec: number): Promise<number> {
   return hitMemory(key, windowSec, Date.now());
 }
 
-/** The caller's IP as set by the hosting platform (Vercel overwrites these headers, so they can't be spoofed). */
+/**
+ * The caller's IP. On Vercel its own headers can be trusted. Elsewhere a visitor can send any header, so only the
+ * last x-forwarded-for entry is used: the one our web server's proxy appends.
+ * shortcut: assumes one proxy in front; if a CDN is added, everyone shares its address, so read the CDN's IP header instead.
+ */
 export function clientIp(req: Request): string {
   const h = req.headers;
-  return (
-    h.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
-    h.get("x-real-ip")?.trim() ||
-    h.get("x-forwarded-for")?.split(",")[0].trim() ||
-    "unknown"
-  );
+  const vercel = process.env.VERCEL ? h.get("x-vercel-forwarded-for")?.split(",")[0].trim() : undefined;
+  return vercel || h.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 }
 
 /** Counts one hit against every rule. Returns a 429 response if any limit is exceeded, otherwise null. */
