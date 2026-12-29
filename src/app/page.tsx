@@ -80,12 +80,12 @@ export default function HomePage() {
       {/* Gallery */}
       <section aria-label="Gallery" className="grid grid-cols-2 gap-1 lg:grid-cols-3">
         {[
-          { src: "/photos/homestay-front-carport.jpg", label: "Front of the homestay with the carport and red-tiled path" },
           { src: "/photos/garden-salvia-uruli.jpg", label: "Red salvia flower bed beside a brass uruli" },
-          { src: "/photos/homestay-through-garden.jpg", label: "The red-roofed homestay seen through the garden" },
+          { src: "/photos/verandah-lanterns.jpg", label: "Verandah walkway lit by paper lanterns" },
           { src: "/photos/garden-hibiscus-bed.jpg", label: "Hibiscus and impatiens in the garden bed" },
-          { src: "/photos/homestay-front-fence.jpg", label: "The homestay entrance, decorated with hanging flower baskets" },
+          { src: "/photos/verandah-corridor.jpg", label: "Covered verandah with chairs outside the rooms" },
           { src: "/photos/courtyard-red-path.jpg", label: "Red courtyard path and round garden table" },
+          { src: "/photos/garden-flower-bed.jpg", label: "Flower bed in bloom along the garden wall" },
         ].map((g) => (
           <div key={g.src} className="group overflow-hidden">
             <Photo label={g.label} src={g.src} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 33vw" zoom />

@@ -92,14 +92,14 @@ export function Hero() {
         <div className="absolute inset-0 bg-linear-to-b from-night/55 via-night/15 via-40% to-night/60" aria-hidden="true" />
 
         <div className="relative flex max-w-[860px] flex-col items-center gap-6 px-4 pb-40 pt-36">
-          <p className="text-[13px] font-medium text-gold-light">A homestay in {site.region}</p>
-          <h1 className="font-display text-[clamp(44px,7vw,92px)] font-medium leading-[1.02] text-white">
-            Homestay in Munnar, Kerala
+          <h1 className="flex flex-col gap-4">
+            <span className="text-[15px] font-medium text-gold-light">Homestay in {site.region}</span>
+            <span className="font-display text-[clamp(44px,7vw,88px)] font-medium leading-[1.02] text-white">{site.name}</span>
           </h1>
           <div className="ornament text-gold-light before:bg-gold-light after:bg-gold-light" aria-hidden="true">✦</div>
-          <p className="max-w-[560px] text-lg font-light text-white/90">A quiet stay in three rooms, or the whole home. Room only, book direct online.</p>
+          <p className="max-w-[560px] text-lg font-light text-white/90">Three private rooms with a garden and verandah, near St Michael&apos;s Church, Nullatanni. Book one room or the whole home.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link href="/#story" className="btn-light">Discover the home</Link>
+            <Link href="/rooms" className="btn-light">See rooms and prices</Link>
           </div>
         </div>
 
