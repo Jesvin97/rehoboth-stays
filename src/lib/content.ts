@@ -17,6 +17,11 @@ export const faqs = [
     a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel (see Terms & Conditions for the current amounts), and the payment gateway fee is deducted from any refund. Refunds go back through Cashfree to the original payment method in 10 days.`,
   },
   { q: "How do I pay?", a: "The full amount is paid online when you book, through Cashfree, UPI, cards, net banking or wallets. Nothing is due at check-in." },
+  { q: "Can I check in early or check out late?", a: "Please tell us in advance. We will try to arrange it, depending on availability. Standard times are on our Terms & Conditions page." },
+  { q: "What if my travel plans change?", a: "To change your dates or booking, email info@ambatturehobothstays.com with your booking ID; changes depend on availability. To cancel, use Cancel a booking on this website, and the refund follows our cancellation policy." },
+  { q: "How far are the bus stand, railway station and airport?", a: "Munnar bus stand is about 2 km away. The nearest major railway station, Aluva, is about 109 km, and Kochi airport about 106 km, both by hill road, so allow at least 3 hours." },
+  { q: "What are the best places to visit nearby?", a: "Pothamedu view point (4 km), Attukad waterfalls (6 km), the Lockhart tea museum (9 km), Mattupetty dam (11 km), Echo Point (17 km) and Eravikulam National Park (21 km)." },
+  { q: "What can I experience while staying here?", a: "Wake up to tea hills and flower gardens, and visit the tea museum, take a jeep safari or walk nature trails. Ask your host for help planning the day." },
 ];
 
 /** The house rules; check-in and check-out times come from the dashboard (Settings). */
