@@ -88,6 +88,7 @@ export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
   disclaimer: [
     "Information on this website, including distances, photos and nearby places, is given for guidance and may change",
     "By booking, you consent to being contacted by phone, WhatsApp or email about your stay, and to your data being used as described in our privacy notice",
+    "We collect your information and may also use it to send you offers and updates about the homestay. You can opt out at any time by writing to info@ambatturehobothstays.com",
   ],
   acknowledgement: [
     "By placing a booking, you acknowledge that you have read, understood and agreed to these Terms & Conditions, including the cancellation and refund policy",

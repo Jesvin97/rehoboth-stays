@@ -22,6 +22,9 @@ export default function PrivacyPage() {
             <li><strong>Callback request:</strong> your name and mobile number, to call you back about a stay.</li>
             <li><strong>At check-in:</strong> a government ID, as the law requires of guest accommodation. It is recorded only to meet that requirement and is not used for anything else.</li>
           </ul>
+          <p className="text-ink-soft">
+            We may also use your name, mobile number and email to send you offers and updates about the homestay. You can opt out at any time by writing to <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
           <h3 className="font-display text-xl font-medium">Who we share it with</h3>
           <p className="text-ink-soft">
             Cashfree processes your payment; card and UPI details go to Cashfree and are never stored by us. Your booking details are kept in our booking system, run for us by our hosting providers (Cloudflare and Vercel), who handle them only on our behalf. We do not sell your data.
