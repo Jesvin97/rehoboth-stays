@@ -20,24 +20,40 @@ export const faqs = [
 ];
 
 /** The house rules; check-in and check-out times come from the dashboard (Settings). */
-export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => [
-  `Check-in from ${property?.checkIn ?? "12 pm"}, check-out by ${property?.checkOut ?? "10 am"}`,
-  "Every guest must send a copy of one ID to info@ambatturehobothstays.com before arrival: Aadhaar card, driving licence, voter ID or passport",
-  "All foreign nationals must have a valid passport with a valid visa",
-  "Couples: both must be 18 or older and each must show valid ID",
-  "Visitors who are not staying are not allowed beyond the reception",
-  "No pets. For pet-related questions, call us on +91 83040 85273",
-  "All rooms are non-smoking",
-  "Alcohol is not allowed inside the rooms, and we do not sell or serve it",
-  "Unlawful activities, including gambling, prostitution, illegal drugs and illegal goods, are strictly prohibited",
-  "Quiet hours from 9 pm to 5 am",
-  "Guests must be 18 or older. Anyone under 18 without a parent needs a written consent letter from a parent",
-  "Outside food and drinks are allowed (no alcohol in the rooms)",
-  "Firearms, ammunition, explosives and other weapons are strictly forbidden on the premises",
-  "Parking is subject to availability",
-  "Images are for representation only; the actual room may differ in colour or layout",
-  "Room rates may change with availability and season",
-];
+/** Terms, grouped as the Terms & Conditions page shows them. */
+export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
+  reservation: [
+    "All bookings are subject to availability",
+    "The full amount is paid online when you book; nothing is due at check-in",
+    "Room rates may change with availability and season",
+    "Guests must be 18 or older. Anyone under 18 without a parent needs a written consent letter from a parent",
+    "Each room takes two adults and one child under 10, and no more",
+    "Images are for representation only; the actual room may differ in colour or layout",
+  ],
+  checkIn: [
+    `Check-in from ${property?.checkIn ?? "12 pm"}, check-out by ${property?.checkOut ?? "10 am"}`,
+    "For an early check-in or check-out, please tell us in advance",
+    "Every guest must send a copy of one ID to info@ambatturehobothstays.com before arrival: Aadhaar card, driving licence, voter ID or passport",
+    "Couples: both must be 18 or older and each must show valid ID",
+    "Visitors who are not staying are not allowed beyond the reception",
+  ],
+  stay: [
+    "Quiet hours from 9 pm to 5 am",
+    "All rooms are non-smoking",
+    "Alcohol is not allowed inside the rooms, and we do not sell or serve it",
+    "Unlawful activities, including gambling, prostitution, illegal drugs and illegal goods, are strictly prohibited",
+    "Firearms, ammunition, explosives and other weapons are strictly forbidden on the premises",
+    "Parking is subject to availability",
+  ],
+  food: [
+    "Breakfast is available: ask your host about it. Lunch and dinner are not served",
+    "Outside food and drinks are allowed (no alcohol in the rooms)",
+  ],
+  pets: ["No pets", "For pet-related questions, call us on +91 83040 85273"],
+  foreign: ["All foreign nationals must have a valid passport with a valid visa"],
+});
+
+export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => Object.values(termsFor(property)).flat();
 
 export const amenities = ["Free parking", "Free Wi-Fi", "Breakfast available", "Private check-in and check-out", "Car hire", "Hot water geyser"];
 

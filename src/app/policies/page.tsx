@@ -1,28 +1,57 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
-import { houseRulesFor } from "@/lib/content";
+import { Toc } from "@/components/site/Toc";
+import { termsFor } from "@/lib/content";
 import { tiersFrom } from "@/lib/cancellation";
 import { getCatalog } from "@/lib/catalog";
 import { site, PRIVACY_VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Cancellation, house rules and privacy",
+  title: "Terms & Conditions",
   description: "Cancellation and refund policy, house rules and privacy at Ambattu Rehoboth Stays, a homestay in Munnar, Kerala.",
 };
 
 export const dynamic = "force-dynamic"; // reads the owner's refund policy from the dashboard
 
+const SECTIONS = [
+  ["reservation", "Reservation policy"],
+  ["cancellation", "Cancellation & changes"],
+  ["check-in", "Check-in & check-out"],
+  ["rules", "Stay policy"],
+  ["food", "Food & beverage policy"],
+  ["pets", "Pet policy"],
+  ["foreign", "Foreign guest policy"],
+  ["privacy", "Privacy notice"],
+];
+
+function list(id: string, items: string[], numbered = false) {
+  const Tag = numbered ? "ol" : "ul";
+  return (
+    <section id={id} className="flex flex-col gap-4">
+      <h2 className="font-display text-[28px] font-medium">{SECTIONS.find((x) => x[0] === id)![1]}</h2>
+      <Tag className={`pl-5 text-ink-soft ${numbered ? "[&>li]:list-decimal" : "[&>li]:list-disc"}`}>
+        {items.map((x) => <li key={x}>{x}</li>)}
+      </Tag>
+    </section>
+  );
+}
+
 export default async function PoliciesPage() {
   const catalog = await getCatalog();
   const refundTiers = tiersFrom(catalog.cancellation);
+  const terms = termsFor(catalog.property);
   return (
     <SiteShell>
-      <div className="mx-auto flex max-w-[820px] flex-col gap-14 px-4 py-16 sm:px-6">
-        <h1 className="h2">Policies</h1>
+      <div className="mx-auto flex max-w-[1100px] flex-col gap-8 px-4 py-16 sm:px-6">
+        <h1 className="h2">Terms &amp; Conditions</h1>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
+        <Toc items={SECTIONS} />
+        <div className="flex min-w-0 flex-col gap-14 [&>section]:scroll-mt-32">
+        {list("reservation", terms.reservation)}
 
         <section id="cancellation" className="flex flex-col gap-4">
-          <h2 className="font-display text-[28px] font-medium">Cancellation and refunds</h2>
+          <h2 className="font-display text-[28px] font-medium">Cancellation &amp; changes</h2>
           <h3 className="font-display text-xl font-medium">Cancellation</h3>
           <p className="text-ink-soft">
             The full amount is paid online at the time of booking through Cashfree. Nothing is due at check-in.
@@ -59,23 +88,11 @@ export default async function PoliciesPage() {
           </p>
         </section>
 
-        <section id="check-in" className="flex flex-col gap-4">
-          <h2 className="font-display text-[28px] font-medium">Booking and check-in</h2>
-          <ul className="pl-5 text-ink-soft [&>li]:list-disc">
-            <li>All bookings are subject to availability</li>
-            <li>Standard check-in and check-out timings and ID rules apply (see the stay policy below)</li>
-            <li>Check-in from {catalog.property.checkIn}</li>
-            <li>Check-out by {catalog.property.checkOut}</li>
-            <li>For an early check-in or check-out, please tell us in advance</li>
-          </ul>
-        </section>
-
-        <section id="rules" className="flex flex-col gap-4">
-          <h2 className="font-display text-[28px] font-medium">Stay policy</h2>
-          <ul className="flex flex-col gap-2 pl-5 text-ink-soft [&>li]:list-disc">
-            {houseRulesFor(catalog.property).map((r) => <li key={r}>{r}</li>)}
-          </ul>
-        </section>
+        {list("check-in", terms.checkIn)}
+        {list("rules", terms.stay)}
+        {list("food", terms.food)}
+        {list("pets", terms.pets, true)}
+        {list("foreign", terms.foreign, true)}
 
         <section id="privacy" className="flex flex-col gap-4">
           <h2 className="font-display text-[28px] font-medium">Privacy notice</h2>
@@ -105,6 +122,8 @@ export default async function PoliciesPage() {
             Write to us with any privacy complaint at <a href={`mailto:${site.email}`}>{site.email}</a>.
           </p>
         </section>
+        </div>
+        </div>
       </div>
     </SiteShell>
   );
