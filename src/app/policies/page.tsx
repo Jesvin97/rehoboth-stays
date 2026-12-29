@@ -3,7 +3,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { site, PRIVACY_VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy notice",
+  title: "Privacy Policy",
   description: "How Ambattu Rehoboth Stays, a homestay in Munnar, Kerala, uses your personal data.",
 };
 
@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <SiteShell>
       <div className="mx-auto flex max-w-[820px] flex-col px-4 py-16 sm:px-6">
         <section id="privacy" className="flex flex-col gap-4">
-          <h1 className="h2">Privacy notice</h1>
+          <h1 className="h2">Privacy Policy</h1>
           <p className="text-ink-soft">
             {site.name} collects and uses your personal data only as described here, under India&apos;s Digital Personal Data Protection Act, 2023. Version {PRIVACY_VERSION}.
           </p>

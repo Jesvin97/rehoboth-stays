@@ -10,6 +10,7 @@ const nav = [
   { href: "/#story", label: "The Home" },
   { href: "/rooms", label: "Rooms" },
   { href: "/explore", label: "Location" },
+  { href: "/stories", label: "Stories" },
   { href: "/#faq", label: "FAQs" },
   { href: "/#callback", label: "Contact" },
 ];

@@ -6,8 +6,8 @@ import { Logo } from "./Logo";
 
 const cols = [
   { title: "Stay", links: [{ href: "/rooms", label: "Rooms" }, { href: "/rooms/whole-home", label: "Book the whole home" }] },
-  { title: "Discover", links: [{ href: "/explore", label: "Places to visit" }] },
-  { title: "Help", links: [{ href: "/#faq", label: "FAQs" }, { href: "/terms#cancellation", label: "Cancellation & refunds" }, { href: "/book/cancel", label: "Cancel a booking" }, { href: "/terms", label: "Terms & Conditions" }, { href: "/policies#privacy", label: "Privacy" }] },
+  { title: "Discover", links: [{ href: "/about", label: "About us" }, { href: "/explore", label: "Places to visit" }, { href: "/stories", label: "Travel Stories" }, { href: "/site-map", label: "Sitemap" }] },
+  { title: "Help", links: [{ href: "/#faq", label: "FAQs" }, { href: "/terms#cancellation", label: "Cancellation & refunds" }, { href: "/book/cancel", label: "Cancel a booking" }, { href: "/terms", label: "Terms & Conditions" }, { href: "/policies#privacy", label: "Privacy Policy" }] },
 ];
 
 export async function Footer() {
@@ -33,7 +33,7 @@ export async function Footer() {
       </div>
 
       <div className="container-x flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pb-10 pt-6 text-[13px] text-sage-dim">
-        <span>© {new Date().getFullYear()} {site.name}. Payments secured by Cashfree.</span>
+        <span>© {new Date().getFullYear()} {site.name}. All rights reserved. Payments secured by Cashfree.</span>
         <span className="flex flex-wrap gap-5">
           {links.instagram ? <a href={links.instagram} className="text-sage-dim no-underline hover:text-white">Instagram</a> : null}
           {links.facebook ? <a href={links.facebook} className="text-sage-dim no-underline hover:text-white">Facebook</a> : null}
