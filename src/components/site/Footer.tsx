@@ -7,7 +7,7 @@ import { Logo } from "./Logo";
 const cols = [
   { title: "Stay", links: [{ href: "/rooms", label: "Rooms" }, { href: "/rooms/whole-home", label: "Book the whole home" }] },
   { title: "Discover", links: [{ href: "/explore", label: "Places to visit" }] },
-  { title: "Help", links: [{ href: "/#faq", label: "FAQs" }, { href: "/policies#cancellation", label: "Cancellation & refunds" }, { href: "/book/cancel", label: "Cancel a booking" }, { href: "/policies#rules", label: "Terms & Conditions" }, { href: "/policies#privacy", label: "Privacy" }] },
+  { title: "Help", links: [{ href: "/#faq", label: "FAQs" }, { href: "/terms#cancellation", label: "Cancellation & refunds" }, { href: "/book/cancel", label: "Cancel a booking" }, { href: "/terms", label: "Terms & Conditions" }, { href: "/policies#privacy", label: "Privacy" }] },
 ];
 
 export async function Footer() {

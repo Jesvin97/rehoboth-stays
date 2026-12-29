@@ -39,7 +39,7 @@ export function RoomBooking({ room, initial, children }: { room: Room; initial: 
 
         <p className="text-sm text-muted">
           Paid in full when you book. {describeTiers(tiers, catalog?.gatewayFeePct)}.{" "}
-          <Link href="/policies">Full policy</Link>
+          <Link href="/terms#cancellation">Full policy</Link>
         </p>
 
         {services.length ? (

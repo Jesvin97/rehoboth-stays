@@ -109,8 +109,8 @@ try {
   { const d = new DatabaseSync(dbFile); d.prepare("UPDATE settings SET value='2' WHERE key='gateway_fee_pct'").run(); d.prepare("UPDATE settings SET value='3 pm' WHERE key='checkin_time'").run(); d.close(); }
   r = await web("GET", "/api/catalog");
   check("add-ons, gateway fee and refund tiers come from the dashboard (no add-on is typed into the website)", r.json?.services?.some((x) => x.code === "pickup" && x.price === 1800) && r.json?.gatewayFeePct === 2 && r.json?.cancellation?.[0]?.refundPct === 75, JSON.stringify(r.json));
-  r = await web("GET", "/policies");
-  check("the policies page states the gateway-fee deduction from the dashboard setting", /gateway fee \(2%/.test(String(r.text ?? r.body ?? "")), String(r.status));
+  r = await web("GET", "/terms");
+  check("the terms page states the gateway-fee deduction from the dashboard setting", /gateway fee \(2%/.test(String(r.text ?? r.body ?? "")), String(r.status));
   check("check-in time set in the dashboard reaches the website's house rules", r.json === null && /Check-in from 3 pm/.test(String(r.text)), String(r.status));
   { const d = new DatabaseSync(dbFile); d.prepare("UPDATE settings SET value='0' WHERE key='gateway_fee_pct'").run(); d.close(); }
 

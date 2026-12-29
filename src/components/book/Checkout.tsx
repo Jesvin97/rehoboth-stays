@@ -388,7 +388,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
               </details>
               <label className="flex cursor-pointer items-start gap-2.5">
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-accent" />
-                <span>I agree to the house rules, the <Link href="/policies" target="_blank">cancellation policy</Link> and the terms of stay.</span>
+                <span>I agree to the house rules, the <Link href="/terms#cancellation" target="_blank">cancellation policy</Link> and the <Link href="/terms" target="_blank">Terms &amp; Conditions</Link>.</span>
               </label>
               <Consent id="checkout-consent" checked={consent} onChange={setConsent} purpose="my name, phone, email and any GST details to manage this booking, and share them with Cashfree to take payment" />
               {tried && missing.length ? <div role="alert" className={alert}>Almost there, still needed: {missing.join(", ")}.</div> : null}

@@ -14,7 +14,7 @@ export const faqs = [
   { q: "How many people can stay, and are children allowed?", a: "Each room takes two adults and one child under 10, and no more. Pets are not allowed." },
   {
     q: "What is the cancellation policy?",
-    a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel (see Policies for the current amounts), and the payment gateway fee is deducted from any refund. Refunds go back through Cashfree to the original payment method in 10 days.`,
+    a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel (see Terms & Conditions for the current amounts), and the payment gateway fee is deducted from any refund. Refunds go back through Cashfree to the original payment method in 10 days.`,
   },
   { q: "How do I pay?", a: "The full amount is paid online when you book, through Cashfree, UPI, cards, net banking or wallets. Nothing is due at check-in." },
 ];
