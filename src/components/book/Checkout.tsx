@@ -23,7 +23,6 @@ import { ChevronLeft, Lock } from "../ui/Icons";
 import { PriceSummary } from "./PriceSummary";
 import { MockGateway } from "./MockGateway";
 
-const KINDS = ["Family or friends", "Group booking", "Company booking", "Campus or college trip"];
 const STEPS = ["Mobile number", "Email", "Your name", "Your stay", "Pay"];
 const REQUESTS = ["Early check-in", "Late check-out", "Celebrating something", "Airport pickup", "Ground-floor room"];
 
@@ -43,7 +42,6 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const adults = Math.min(adultsWanted, room.maxAdults);
   const children = Math.min(childrenWanted, room.maxChildren);
   const [step, setStep] = useState(0);
-  const [kind, setKind] = useState(KINDS[0]);
   const [twoRooms, setTwoRooms] = useState(false);
   const [coupon, setCoupon] = useState<string | null>(null);
 
@@ -100,7 +98,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   // The rooms are identical: "1" books any free one, "3" books the whole home. Two needs the host (dashboard books one or all).
   const singles = ["room-1", "room-2", "room-3"];
   const rooms = twoRooms ? 2 : room.slug === "whole-home" ? 3 : 1;
-  const askHost = kind !== KINDS[0] || twoRooms;
+  const askHost = twoRooms;
   function pickRooms(n: number) {
     setTwoRooms(n === 2);
     if (n === 2) return;
@@ -322,9 +320,6 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           {step === 3 ? (
             <>
               <h2 className={heading}>Is this your stay?</h2>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Type of booking">
-                {KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} className={chip(kind === k)} onClick={() => setKind(k)}>{k}</button>)}
-              </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="field-label">
                   Check-in
@@ -340,9 +335,9 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
               <Stepper label="Children" hint="Under 10" value={children} min={0} max={room.maxChildren} onChange={setChildren} />
               {askHost ? (
                 <div role="status" className="flex flex-col gap-3 rounded-xl bg-accent-wash p-4">
-                  <p>For {twoRooms && kind === KINDS[0] ? "two rooms" : "group, company and campus bookings"}, please talk to {site.name} directly.</p>
+                  <p>For two rooms, please talk to {site.name} directly.</p>
                   <div className="flex flex-wrap gap-2.5">
-                    <a className="btn-primary" href={whatsappLink(`Hello, I am ${name.trim()}. ${kind}, ${rooms} room(s), ${adults} adults, ${children} children, ${checkIn} to ${checkOut}.`)}>WhatsApp us</a>
+                    <a className="btn-primary" href={whatsappLink(`Hello, I am ${name.trim()}. I would like ${rooms} rooms, ${adults} adults, ${children} children, ${checkIn} to ${checkOut}.`)}>WhatsApp us</a>
                     <a className="btn-outline" href={site.phoneHref}>Call {site.phone}</a>
                   </div>
                 </div>
