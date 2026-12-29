@@ -69,11 +69,34 @@ export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
   ],
   pets: ["No pets", "For pet-related questions, call us on +91 83040 85273"],
   foreign: ["All foreign nationals must have a valid passport with a valid visa"],
+  obligations: [
+    "Give correct names, contact details and ID when you book and check in",
+    "Follow these terms and the law, and make sure everyone in your booking does too",
+    "Treat the property, the hosts, other guests and neighbours with care and respect",
+    "Pay for any damage or loss caused by you or your guests",
+    "Keep your own belongings, valuables and vehicle safe",
+  ],
+  forceMajeure: [
+    "The homestay is not responsible for delay or failure caused by events beyond its reasonable control, such as floods, landslides, severe weather, epidemics, strikes, road closures, power or network failure, or government orders",
+    "If we cannot give you the room you booked, we will try to offer a comparable room or stay. If you do not accept it or none is available, we will refund what you paid for the nights you could not use",
+  ],
+  liability: [
+    "To the extent the law allows, the homestay is not liable for loss or theft of belongings or vehicles, or for indirect losses such as missed travel or lost earnings",
+    "To the extent the law allows, the homestay's total liability for a booking is limited to the amount paid for it",
+    "Nothing in these terms limits any liability or consumer right that cannot be limited by law",
+  ],
+  disclaimer: [
+    "Information on this website, including distances, photos and nearby places, is given for guidance and may change",
+    "By booking, you consent to being contacted by phone, WhatsApp or email about your stay, and to your data being used as described in our privacy notice",
+  ],
+  acknowledgement: [
+    "By placing a booking, you acknowledge that you have read, understood and agreed to these Terms & Conditions, including the cancellation and refund policy",
+  ],
 });
 
 export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => {
-  const { general: _g, authority: _a, binding: _b, service: _s, ...rules } = termsFor(property); // legal terms are not house rules
-  return Object.values(rules).flat();
+  const t = termsFor(property);
+  return [...t.reservation, ...t.checkIn, ...t.stay, ...t.food, ...t.pets, ...t.foreign]; // the legal terms stay on /terms
 };
 
 export const amenities = ["Free parking", "Free Wi-Fi", "Breakfast available", "Private check-in and check-out", "Car hire", "Hot water geyser"];

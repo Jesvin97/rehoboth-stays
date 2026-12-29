@@ -26,6 +26,11 @@ const SECTIONS = [
   ["food", "Food & beverage policy"],
   ["pets", "Pet policy"],
   ["foreign", "Foreign guest policy"],
+  ["obligations", "Guest obligations & responsibilities"],
+  ["force-majeure", "Force majeure & relocation"],
+  ["liability", "Limitation of liability"],
+  ["disclaimer", "Disclaimer & consent"],
+  ["acknowledgement", "Acknowledgement of terms"],
 ];
 
 function list(id: string, items: string[], numbered = false) {
@@ -102,6 +107,11 @@ export default async function TermsPage() {
         {list("food", terms.food)}
         {list("pets", terms.pets, true)}
         {list("foreign", terms.foreign, true)}
+        {list("obligations", terms.obligations)}
+        {list("force-majeure", terms.forceMajeure)}
+        {list("liability", terms.liability)}
+        {list("disclaimer", terms.disclaimer)}
+        {list("acknowledgement", terms.acknowledgement)}
         </div>
         </div>
       </div>

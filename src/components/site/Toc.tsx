@@ -17,7 +17,7 @@ export function Toc({ items }: { items: string[][] }) {
     return () => window.removeEventListener("scroll", update);
   }, [items]);
   return (
-    <nav aria-label="Contents" className="lg:sticky lg:top-36 lg:self-start">
+    <nav aria-label="Contents" className="lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:self-start lg:overflow-y-auto">
       <ul className="flex flex-col">
         {items.map(([id, title]) => (
           <li key={id}>
