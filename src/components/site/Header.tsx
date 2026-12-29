@@ -9,7 +9,7 @@ import { Close, Menu } from "../ui/Icons";
 const nav = [
   { href: "/#story", label: "The Home" },
   { href: "/rooms", label: "Rooms" },
-  { href: "/explore", label: "Places to Visit" },
+  { href: "/explore", label: "Location" },
   { href: "/#faq", label: "FAQs" },
   { href: "/#callback", label: "Contact" },
 ];

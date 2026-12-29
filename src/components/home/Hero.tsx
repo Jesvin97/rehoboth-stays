@@ -1,20 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { heroSlides } from "@/lib/content";
 import { site } from "@/lib/site";
 import { addDays, defaultStay, nightsBetween, todayIST } from "@/lib/dates";
-import { ChevronDown, ChevronLeft, ChevronRight } from "../ui/Icons";
+import { ChevronDown } from "../ui/Icons";
 import { Stepper } from "../ui/Stepper";
 
 /** Full-screen photo hero (Taj) with a refined "Book a stay" bar (Voye fields). */
 export function Hero() {
   const router = useRouter();
   const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
   // Filled in after load: the homepage is pre-built, so dates must come from the visitor's "today".
   const [{ checkIn, checkOut }, setDates] = useState({ checkIn: "", checkOut: "" });
   useEffect(() => setDates(defaultStay()), []);
@@ -26,10 +24,10 @@ export function Hero() {
   const today = checkIn ? todayIST() : undefined;
 
   useEffect(() => {
-    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => setSlide((s) => (s + 1) % heroSlides.length), 6500);
     return () => clearInterval(t);
-  }, [paused]);
+  }, []);
 
   useEffect(() => {
     if (!guestsOpen) return;
@@ -44,11 +42,6 @@ export function Hero() {
       document.removeEventListener("keydown", onKey);
     };
   }, [guestsOpen]);
-
-  const go = (i: number) => {
-    setPaused(true);
-    setSlide((i + heroSlides.length) % heroSlides.length);
-  };
 
   const guestLabel = `${adults} ${adults === 1 ? "Adult" : "Adults"}${children ? `, ${children} ${children === 1 ? "Child" : "Children"}` : ""}`;
 
@@ -98,25 +91,8 @@ export function Hero() {
           </h1>
           <div className="ornament text-gold-light before:bg-gold-light after:bg-gold-light" aria-hidden="true">✦</div>
           <p className="max-w-[560px] text-lg font-light text-white/90">Three private rooms with a garden and verandah, near St Michael&apos;s Church, Nullatanni. Book one room or the whole home.</p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link href="/rooms" className="btn-light">See rooms and prices</Link>
-          </div>
         </div>
 
-        <div className="absolute bottom-40 right-4 flex items-center gap-2 sm:right-8 max-sm:hidden">
-          <span key={slide} className="animate-fade-up mr-3 text-[13px] font-light text-white/90" aria-live="polite">{heroSlides[slide].caption}</span>
-          <button type="button" onClick={() => go(slide - 1)} aria-label="Previous photo" className="flex h-11 w-11 items-center justify-center border border-white/50 text-white hover:bg-white/15">
-            <ChevronLeft size={18} />
-          </button>
-          <button type="button" onClick={() => go(slide + 1)} aria-label="Next photo" className="flex h-11 w-11 items-center justify-center border border-white/50 text-white hover:bg-white/15">
-            <ChevronRight size={18} />
-          </button>
-        </div>
-        <div className="absolute bottom-[136px] left-1/2 flex -translate-x-1/2 gap-2 sm:hidden">
-          {heroSlides.map((s, i) => (
-            <button key={s.label} type="button" onClick={() => go(i)} aria-label={`Show photo ${i + 1}`} aria-current={i === slide} className={`h-[3px] w-8 transition-colors ${i === slide ? "bg-white" : "bg-white/45"}`} />
-          ))}
-        </div>
       </div>
 
       {/* Booking bar, overlapping the bottom of the hero */}

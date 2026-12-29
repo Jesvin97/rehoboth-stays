@@ -42,9 +42,9 @@ export const rooms: Room[] = [
   {
     ...roomShared,
     slug: "room-1",
-    name: "Room 1",
+    name: "Private Room",
     photos: [
-      { label: "Room 1", tone: "#c9d3ca", src: "/photos/room-teak-bed.jpg" },
+      { label: "Private Room", tone: "#c9d3ca", src: "/photos/room-teak-bed.jpg" },
       { label: "Bed", tone: "#c9d3ca", src: "/photos/room-teak-bed-angle.jpg" },
       { label: "Entrance", tone: "#c9d3ca", src: "/photos/room-teak-entrance.jpg" },
       { label: "Courtyard", tone: "#c9d3ca", src: "/photos/courtyard-red-path.jpg" },
@@ -54,9 +54,9 @@ export const rooms: Room[] = [
   {
     ...roomShared,
     slug: "room-2",
-    name: "Room 2",
+    name: "Private Room",
     photos: [
-      { label: "Room 2", tone: "#c9d3ca", src: "/photos/garden-room-entrance.jpg" },
+      { label: "Private Room", tone: "#c9d3ca", src: "/photos/garden-room-entrance.jpg" },
       { label: "Bedroom", tone: "#c9d3ca", src: "/photos/room-cot-1.jpg" },
       { label: "Bedroom, second bed", tone: "#c9d3ca", src: "/photos/room-cot-2.jpg" },
       { label: "Garden", tone: "#c9d3ca", src: "/photos/garden-hibiscus-bed.jpg" },
@@ -66,9 +66,9 @@ export const rooms: Room[] = [
   {
     ...roomShared,
     slug: "room-3",
-    name: "Room 3",
+    name: "Private Room",
     photos: [
-      { label: "Room 3", tone: "#c9d3ca", src: "/photos/room-tiled-king.jpg" },
+      { label: "Private Room", tone: "#c9d3ca", src: "/photos/room-tiled-king.jpg" },
       { label: "Seating corner", tone: "#c9d3ca", src: "/photos/room-tiled-bed-chair.jpg" },
       { label: "Doorway", tone: "#c9d3ca", src: "/photos/room-tiled-doorway.jpg" },
       { label: "Verandah", tone: "#c9d3ca", src: "/photos/verandah-lanterns.jpg" },
@@ -79,7 +79,7 @@ export const rooms: Room[] = [
     slug: "whole-home",
     badges: ["Best for groups", "All three rooms"],
     bedrooms: 3,
-    name: "Whole Home",
+    name: "All three rooms",
     tagline: "All three rooms, for a family or group travelling together.",
     description: "Take all three rooms together for a family or group, with the verandah and courtyard to yourselves. The price is the three room rates combined. Room only; quiet hours from 10 pm to 5 am.",
     baseOccupancy: 6,

@@ -5,7 +5,6 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { RoomGallery } from "@/components/rooms/RoomGallery";
 import { RoomBooking } from "@/components/rooms/RoomBooking";
 import { Faq } from "@/components/home/Faq";
-import { Photo } from "@/components/ui/Photo";
 import { getRoom, rooms } from "@/lib/rooms";
 import { getCatalog } from "@/lib/catalog";
 import { mergeRoom } from "@/lib/catalog-merge";
@@ -34,7 +33,6 @@ export default async function RoomPage({
   const catalog = await getCatalog();
   const room = mergeRoom(base, catalog);
   const sel = { ...parseSelection(await searchParams), room: room.slug };
-  const others = rooms.filter((r) => r.slug !== room.slug).map((r) => mergeRoom(r, catalog));
 
   return (
     <SiteShell>
@@ -70,19 +68,6 @@ export default async function RoomPage({
           <Faq items={faqs.slice(0, 4)} />
         </section>
 
-        <section className="mt-16 flex flex-col gap-4">
-          <h2 className="font-display text-[26px] font-medium">Other rooms</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {others.map((r) => (
-              <Link key={r.slug} href={`/rooms/${r.slug}`} className="lift flex items-center gap-3.5 rounded-[3px] border border-line p-3 text-ink no-underline">
-                <Photo src={r.photos[0].src} tone={r.photos[0].tone} className="h-[72px] w-24 shrink-0" sizes="96px" />
-                <div>
-                  <strong>{r.name}</strong>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
       </div>
     </SiteShell>
   );

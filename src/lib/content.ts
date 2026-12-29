@@ -29,6 +29,18 @@ export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) 
   "Quiet hours from 10 pm to 5 am",
 ];
 
+/** Road distances from the home's map pin (OpenStreetMap routing), rounded. */
+export const nearby = [
+  { name: "Munnar bus stand", km: 2 },
+  { name: "Pothamedu view point", km: 4 },
+  { name: "Attukad waterfalls", km: 6 },
+  { name: "Lockhart tea museum", km: 9 },
+  { name: "Mattupetty dam", km: 11 },
+  { name: "Echo Point", km: 17 },
+  { name: "Eravikulam National Park", km: 21 },
+  { name: "Kochi airport", km: 106 },
+];
+
 /**
  * Places to visit, grouped by the direction you travel from the home.
  * Drive times are not included yet; add `time` to a place when known.

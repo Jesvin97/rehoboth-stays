@@ -18,7 +18,7 @@ export const site = {
     instagram: "#",
     facebook: "#",
     youtube: "",
-    maps: "https://www.google.com/maps/search/?api=1&query=10.0872785,77.0580267", // pin from the owner's Google Maps link (listed there as "Nirmala Homestay")
+    maps: "https://maps.app.goo.gl/tjHrvvA5AnpnnxK49", // pin from the owner's Google Maps link (listed there as "Nirmala Homestay")
   },
 } as const;
 
