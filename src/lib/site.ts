@@ -10,8 +10,8 @@ export const site = {
   whatsappNumber: "918304085273", // digits only, used for wa.me links
   email: "info@ambatturehobothstays.com",
       registration: "", // the owner sets this in the dashboard (Settings)
-  checkInTime: "2 pm",
-  checkOutTime: "12 noon",
+  checkInTime: "12 pm",
+  checkOutTime: "10 am",
   description:
     "Homestay in Munnar, Kerala: three rooms or the whole home. Book direct online with live prices and instant availability.",
   social: {

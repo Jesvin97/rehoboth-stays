@@ -36,6 +36,8 @@ export function RoomsSection({ query = "", checkIn = "", checkOut = "" }: { quer
       </div>
       <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
         <p className="text-ink-soft">{single[0].description}</p>
+        <p className="text-[13px] text-muted">Images are for representation only. The actual room may differ.</p>
+        <p className="text-[13px] text-muted">Images are for representation only. The actual room may differ in colour or layout.in colour or layout.</p>
         <ul aria-label="Amenities" className="flex flex-wrap gap-2 text-sm text-ink-soft">
           {amenities.map((x) => <li key={x} className="rounded-full border border-line px-3 py-1.5">{x}</li>)}
         </ul>

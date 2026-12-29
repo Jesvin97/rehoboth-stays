@@ -75,10 +75,10 @@ export function CancelForm({ initialRef }: { initialRef: string }) {
               {result.refundStatus === "awaiting_approval"
                 ? "Your refund has been requested. Our team will approve it shortly and it will go back to your original payment method."
                 : result.refundStatus === "paid" || result.refundStatus === "processed"
-                ? "The refund has been sent to your original payment method. Banks usually show it within 5 to 7 working days."
+                ? "The refund has been sent to your original payment method. Banks usually show it within 10 days."
                 : result.refundStatus === "failed"
                   ? `The refund could not be sent automatically. Please try this page again later or call us on ${site.phone} with booking ID ${ref.toUpperCase()}.`
-                  : "The refund is on its way to your original payment method. Banks usually show it within 5 to 7 working days."}
+                  : "The refund is on its way to your original payment method. Banks usually show it within 10 days."}
             </p>
           </>
         ) : (

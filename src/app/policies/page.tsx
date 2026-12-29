@@ -22,7 +22,8 @@ export default async function PoliciesPage() {
         <h1 className="h2">Policies</h1>
 
         <section id="cancellation" className="flex flex-col gap-4">
-          <h2 className="font-display text-[28px] font-medium">Payment &amp; cancellation</h2>
+          <h2 className="font-display text-[28px] font-medium">Cancellation and refunds</h2>
+          <h3 className="font-display text-xl font-medium">Cancellation</h3>
           <p className="text-ink-soft">
             The full amount is paid online at the time of booking through Cashfree. Nothing is due at check-in.
           </p>
@@ -47,13 +48,30 @@ export default async function PoliciesPage() {
           <p className="text-ink-soft">
             Cancel online any time before check-in at <Link href="/book/cancel">Cancel a booking</Link> with your booking ID and mobile number. You will see your exact refund before you confirm. If you book dates that someone else booked while you were paying, you are refunded in full automatically.
           </p>
-          <p className="text-sm text-muted">
-            Each refund is approved by the homestay, then goes back to the original payment method through Cashfree within 5 to 7 working days. Questions? Call {site.phone} with your booking ID. Times are in IST.
+          <p className="text-ink-soft">The homestay may cancel a stay if these policies are not followed, or if the owner has a concern. Guests who cheat, disturb the peace or cause trouble to the owners or others are responsible for the consequences and may be asked to leave.</p>
+          <h3 className="font-display text-xl font-medium">Refunds</h3>
+          <p className="text-ink-soft">
+            Each refund is approved by the homestay, then goes back to the original payment method through Cashfree within 10 days. Questions? Call {site.phone} with your booking ID. Times are in IST.
+          </p>
+          <h3 className="font-display text-xl font-medium">Changing a booking</h3>
+          <p className="text-ink-soft">
+            To change your dates or booking, email <a href={`mailto:${site.email}`}>{site.email}</a> with your booking ID. Changes depend on availability.
           </p>
         </section>
 
+        <section id="check-in" className="flex flex-col gap-4">
+          <h2 className="font-display text-[28px] font-medium">Booking and check-in</h2>
+          <ul className="pl-5 text-ink-soft [&>li]:list-disc">
+            <li>All bookings are subject to availability</li>
+            <li>Standard check-in and check-out timings and ID rules apply (see the stay policy below)</li>
+            <li>Check-in from {catalog.property.checkIn}</li>
+            <li>Check-out by {catalog.property.checkOut}</li>
+            <li>For an early check-in or check-out, please tell us in advance</li>
+          </ul>
+        </section>
+
         <section id="rules" className="flex flex-col gap-4">
-          <h2 className="font-display text-[28px] font-medium">House rules</h2>
+          <h2 className="font-display text-[28px] font-medium">Stay policy</h2>
           <ul className="flex flex-col gap-2 pl-5 text-ink-soft [&>li]:list-disc">
             {houseRulesFor(catalog.property).map((r) => <li key={r}>{r}</li>)}
           </ul>

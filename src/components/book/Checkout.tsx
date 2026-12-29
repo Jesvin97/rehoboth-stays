@@ -382,7 +382,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                 <summary className="cursor-pointer font-semibold">Cancellation policy and house rules</summary>
                 <div className="mt-3 flex flex-col gap-3">
                   <RefundTimeline checkIn={checkIn} today={today} tiers={tiers} />
-                  <p className="text-sm text-muted">{catalog && catalog.gatewayFeePct > 0 ? `The payment gateway fee (${catalog.gatewayFeePct}% of what you paid) is deducted from any refund. ` : ""}Refunds are approved by the homestay and go back through Cashfree to the original payment method in 5 to 7 working days. Times in IST.</p>
+                  <p className="text-sm text-muted">{catalog && catalog.gatewayFeePct > 0 ? `The payment gateway fee (${catalog.gatewayFeePct}% of what you paid) is deducted from any refund. ` : ""}Refunds are approved by the homestay and go back through Cashfree to the original payment method in 10 days. Times in IST.</p>
                   <ul className="pl-5 text-sm text-ink-soft [&>li]:list-disc">{houseRulesFor(catalog?.property).map((r) => <li key={r}>{r}</li>)}</ul>
                 </div>
               </details>

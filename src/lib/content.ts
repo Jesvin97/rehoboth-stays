@@ -11,23 +11,32 @@ export const heroSlides: { label: string; caption: string; tone: string; src?: s
 export const faqs = [
   { q: "How do we reach the homestay?", a: "We are near St Michael's Syro-Malabar Church, Nullatanni, Munnar. Use the Get directions link on the confirmation page, or call us on +91 83040 85273 and we will guide you." },
   { q: "Are meals included?", a: "Breakfast is available: ask your host about it. The room price covers your stay, and lunch and dinner are not served." },
-  { q: "How many people can stay, and are children allowed?", a: "Two guests per room. A third adult is at the host's discretion. Two parents with one child are welcome, and two parents with two children under 10 can stay. Pets are not allowed." },
+  { q: "How many people can stay, and are children allowed?", a: "Each room takes two adults and one child under 10, and no more. Pets are not allowed." },
   {
     q: "What is the cancellation policy?",
-    a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel (see Policies for the current amounts), and the payment gateway fee is deducted from any refund. Refunds go back through Cashfree to the original payment method in 5 to 7 working days.`,
+    a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel (see Policies for the current amounts), and the payment gateway fee is deducted from any refund. Refunds go back through Cashfree to the original payment method in 10 days.`,
   },
   { q: "How do I pay?", a: "The full amount is paid online when you book, through Cashfree, UPI, cards, net banking or wallets. Nothing is due at check-in." },
 ];
 
 /** The house rules; check-in and check-out times come from the dashboard (Settings). */
 export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => [
-  `Check-in from ${property?.checkIn ?? "2 pm"}, check-out by ${property?.checkOut ?? "12 noon"}`,
-  "Every guest must send an Aadhaar card or another government ID to info@ambatturehobothstays.com before arrival",
-  "No pets",
-  "No smoking",
-  "No alcohol",
-  "Quiet hours from 10 pm to 5 am",
+  `Check-in from ${property?.checkIn ?? "12 pm"}, check-out by ${property?.checkOut ?? "10 am"}`,
+  "Every guest must send a copy of one ID to info@ambatturehobothstays.com before arrival: Aadhaar card, driving licence, voter ID or passport",
+  "All foreign nationals must have a valid passport with a valid visa",
+  "Couples: both must be 18 or older and each must show valid ID",
+  "Visitors who are not staying are not allowed beyond the reception",
+  "No pets. For pet-related questions, call us on +91 83040 85273",
+  "All rooms are non-smoking",
+  "Alcohol is not allowed inside the rooms, and we do not sell or serve it",
+  "Unlawful activities, including gambling, prostitution, illegal drugs and illegal goods, are strictly prohibited",
+  "Quiet hours from 9 pm to 5 am",
   "Guests must be 18 or older. Anyone under 18 without a parent needs a written consent letter from a parent",
+  "Outside food and drinks are allowed (no alcohol in the rooms)",
+  "Firearms, ammunition, explosives and other weapons are strictly forbidden on the premises",
+  "Parking is subject to availability",
+  "Images are for representation only; the actual room may differ",
+  "Images are for representation only; the actual room may differ in colour or layout in colour or layout",
   "Room rates may change with availability and season",
 ];
 
