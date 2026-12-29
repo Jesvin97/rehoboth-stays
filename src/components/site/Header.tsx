@@ -7,7 +7,7 @@ import { Logo } from "./Logo";
 import { Close, Menu } from "../ui/Icons";
 
 const nav = [
-  { href: "/#story", label: "The Home" },
+  { href: "/about", label: "About" },
   { href: "/rooms", label: "Rooms" },
   { href: "/explore", label: "Location" },
   { href: "/stories", label: "Stories" },
@@ -20,16 +20,6 @@ const nav = [
  */
 export function Header({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    if (!overlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [overlay]);
-
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -37,14 +27,15 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const clear = overlay && !scrolled && !open;
+  const clear = overlay && !open;
 
   return (
     <header
-      className={`${overlay ? "fixed" : "sticky"} inset-x-0 top-0 z-40 transition-[background-color,box-shadow,color] duration-300 ${
+      className={`${overlay ? "absolute" : "sticky"} inset-x-0 top-0 z-40 transition-[background-color,box-shadow,color] duration-300 ${
         clear ? "bg-transparent text-white" : "bg-white text-ink shadow-[0_1px_0_var(--color-line)]"
       }`}
     >
+      <p className="bg-night px-4 py-2 text-center text-xs text-white">Pay only on this website. We never ask for payment over WhatsApp, phone or email.</p>
       <div className={`border-b text-[13px] transition-colors ${clear ? "border-white/15" : "border-line-soft bg-paper"}`}>
         <div className="container-x flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
           <span className={`max-sm:hidden ${clear ? "text-white/85" : "text-muted"}`}>{site.locationLine}</span>
