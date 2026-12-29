@@ -12,7 +12,7 @@ export function Reviews() {
       {/* shortcut: rating typed from the Google listing on 29 Dec 2026; update it here when it changes. */}
       <p className="font-display text-2xl"><span aria-hidden="true" className="text-gold">★ </span>4.3 out of 5 on Google</p>
       {reviews.length ? (
-        <ul className="grid w-full grid-cols-1 gap-3 text-left md:grid-cols-3">
+        <ul className="grid w-full grid-cols-1 gap-3 text-left md:grid-cols-2 lg:grid-cols-4">
           {reviews.map((r) => (
             <li key={r.name} className="flex flex-col gap-3 bg-white p-5 shadow-soft">
               <p className="text-ink-soft">{r.text}</p>

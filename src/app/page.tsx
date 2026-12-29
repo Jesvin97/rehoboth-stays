@@ -37,9 +37,9 @@ export default function HomePage() {
       <section id="story" className="">
         <div className="container-x flex flex-col gap-6 pb-10">
           <SectionTitle title="Our story">
-            A family home in Nullatanni, a few minutes from Munnar town, with three rooms for travellers. Flowers line the
-            red courtyard path, lanterns light the verandah, and St Michael&apos;s Church is next door. Come as a couple or
-            a family, park your car or bike, and wake to the hills.
+            A warm local family hosts you in Nullatanni, minutes from Munnar town, among tea hills and flower gardens.
+            Rooms have a private bathroom, hot water round the clock, warm blankets and free Wi-Fi, with parking on site.
+            Ask us about tea museum visits, jeep safaris and nature trails. We speak English, Hindi and Tamil.
           </SectionTitle>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             <div className="group row-span-2 overflow-hidden"><Photo label="The house" src="/photos/house-front.jpg" className="h-full min-h-[420px]" zoom /></div>

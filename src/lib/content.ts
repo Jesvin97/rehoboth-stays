@@ -30,7 +30,12 @@ export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) 
 ];
 
 /** Real guest reviews only, copied word for word from the Google listing. */
-export const reviews: { name: string; text: string }[] = [];
+export const reviews: { name: string; text: string }[] = [
+  { name: "Tanya Mariyam Anoj", text: "Had a wonderful 3-day stay here in Munnar. The place is very calm, peaceful, and conveniently located inside Munnar town while still offering a relaxing nature vibe. The host was extremely welcoming, friendly, and helpful throughout our stay. The cleanliness was top-notch, and the rooms were very neat and comfortable. The peaceful atmosphere made our stay even more enjoyable. Highly recommended for anyone looking for a relaxing and comfortable homestay experience in Munnar." },
+  { name: "Suriya Narayanan", text: "Wonderful room with awesome scenarios, with flowers, mist and mountain views. Also you will be welcomed by 2 cute kittens." },
+  { name: "Ananya Krishna", text: "It is a great budget-friendly stay located conveniently close to the Munnar's main attractions. The hospitality and the neat, well-maintained rooms made our visit truly memorable and hassle-free. Overall, the experience was incredible." },
+  { name: "Dustu Mondal", text: "I stayed here for a week One of the best room i never stayed in before and also its budget friendly everyone must stay here 😍" },
+];
 
 /** Road distances from the home's map pin (OpenStreetMap routing), rounded. */
 export const nearby = [

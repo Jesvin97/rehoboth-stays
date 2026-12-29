@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { REF_RE } from "@/lib/booking-schema";
 import { cashfreeConfigured, mockPaymentsAllowed } from "@/lib/cashfree-server";
 import { DASHBOARD_CODE } from "@/lib/dashboard-api";
 import { confirmPayment } from "@/lib/payments";
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   if (!cashfreeConfigured()) {
     if (!mockPaymentsAllowed()) return NextResponse.json({ ok: false, error: "Online booking is temporarily unavailable." }, { status: 503 });
     // Demo mode (no keys): accept only the mock order created for this ref.
-    const ok = /^RS-[0-9A-Z]{6}$/.test(ref) && body?.mockOrderId === `order_mock_${ref}`;
+    const ok = REF_RE.test(ref) && body?.mockOrderId === `order_mock_${ref}`;
     return NextResponse.json({ ok, mode: "mock" }, { status: ok ? 200 : 400 });
   }
   if (!DASHBOARD_CODE.test(ref)) return NextResponse.json({ ok: false, error: "Missing payment details." }, { status: 400 });
