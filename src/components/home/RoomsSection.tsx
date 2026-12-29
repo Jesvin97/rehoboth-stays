@@ -6,6 +6,7 @@ import { rooms } from "@/lib/rooms";
 import { mergeRoom } from "@/lib/catalog-merge";
 import { useCatalog } from "@/lib/use-catalog";
 import { useUnavailableRooms } from "@/lib/use-availability";
+import { amenities } from "@/lib/content";
 import { inr } from "@/lib/pricing";
 import { whatsappLink } from "@/lib/site";
 import { Photo } from "../ui/Photo";
@@ -35,6 +36,9 @@ export function RoomsSection({ query = "", checkIn = "", checkOut = "" }: { quer
       </div>
       <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
         <p className="text-ink-soft">{single[0].description}</p>
+        <ul aria-label="Amenities" className="flex flex-wrap gap-2 text-sm text-ink-soft">
+          {amenities.map((x) => <li key={x} className="rounded-full border border-line px-3 py-1.5">{x}</li>)}
+        </ul>
         <p>
           <strong className="font-display text-[32px] font-semibold">{rate ? inr(rate) : "…"}</strong>
           <span className="text-muted"> / room / night</span>

@@ -13,12 +13,12 @@ export const site = {
   checkInTime: "2 pm",
   checkOutTime: "12 noon",
   description:
-    "Homestay in Munnar, Kerala: three rooms or the whole home, room only. Book direct online with live prices and instant availability.",
+    "Homestay in Munnar, Kerala: three rooms or the whole home. Book direct online with live prices and instant availability.",
   social: {
     instagram: "#",
     facebook: "#",
     youtube: "",
-    maps: "https://maps.app.goo.gl/tjHrvvA5AnpnnxK49", // pin from the owner's Google Maps link (listed there as "Nirmala Homestay")
+    maps: "https://maps.app.goo.gl/tjHrvvA5AnpnnxK49", // pin from the owner's Google Maps link
   },
 } as const;
 

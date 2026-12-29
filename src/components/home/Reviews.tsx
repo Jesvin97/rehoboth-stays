@@ -2,7 +2,7 @@
 
 import { siteLinks } from "@/lib/catalog-merge";
 import { useCatalog } from "@/lib/use-catalog";
-import { reviews } from "@/lib/content";
+import { abroadReviews, reviews } from "@/lib/content";
 
 export function Reviews() {
   const maps = siteLinks(useCatalog()).maps;
@@ -21,6 +21,16 @@ export function Reviews() {
           ))}
         </ul>
       ) : null}
+      <h3 className="mt-2 font-display text-2xl font-medium">Travellers from abroad</h3>
+      <p className="text-sm text-muted">From Tripadvisor, 2016 to 2017, shortened.</p>
+      <ul className="flex w-full flex-wrap justify-center gap-3 text-left">
+        {abroadReviews.map((r) => (
+          <li key={r.name} className="flex w-full flex-col gap-3 bg-white p-5 shadow-soft sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)]">
+            <p className="text-ink-soft">{r.text}</p>
+            <span className="mt-auto"><strong>{r.name}</strong><span className="text-muted"> · {r.from}</span></span>
+          </li>
+        ))}
+      </ul>
       {maps ? <a href={maps} className="more-link" target="_blank" rel="noopener noreferrer">All reviews on Google</a> : null}
     </div>
   );

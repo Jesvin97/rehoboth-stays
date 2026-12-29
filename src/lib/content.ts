@@ -10,7 +10,7 @@ export const heroSlides: { label: string; caption: string; tone: string; src?: s
 
 export const faqs = [
   { q: "How do we reach the homestay?", a: "We are near St Michael's Syro-Malabar Church, Nullatanni, Munnar. Use the Get directions link on the confirmation page, or call us on +91 83040 85273 and we will guide you." },
-  { q: "Are meals included?", a: "No. Rooms are booked on a room-only basis and we don't serve breakfast, lunch or dinner." },
+  { q: "Are meals included?", a: "Breakfast is available: ask your host about it. The room price covers your stay, and lunch and dinner are not served." },
   { q: "How many people can stay, and are children allowed?", a: "Two guests per room. A third adult is at the host's discretion. Two parents with one child are welcome, and two parents with two children under 10 can stay. Pets are not allowed." },
   {
     q: "What is the cancellation policy?",
@@ -29,7 +29,18 @@ export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) 
   "Quiet hours from 10 pm to 5 am",
 ];
 
+export const amenities = ["Free parking", "Free Wi-Fi", "Breakfast available", "Private check-in and check-out", "Car hire", "Hot water geyser"];
+
 /** Real guest reviews only, copied word for word from the Google listing. */
+/** Excerpts in the guests' own words from Tripadvisor, 2016 to 2017. */
+export const abroadReviews = [
+  { name: "Seniorbird", from: "Bristol, UK", text: "Spotlessly clean… One of the biggest, softest most comfortable beds I've slept in in India… Anish the owner couldn't be more helpful and friendly." },
+  { name: "MonaLinVampire", from: "Portsmouth, UK", text: "We love the room as it is extremely clean and spacious… The host family is very friendly and helpful." },
+  { name: "HankMutsaers", from: "Amsterdam", text: "Nice and friendly homestay. Quiet and clean. Good beds and warm shower… And tips on where to hike." },
+  { name: "Joanacnp", from: "Lisbon, Portugal", text: "The rooms are spotless and private as they are outside the main house." },
+  { name: "Vamithra S", from: "Bangkok, Thailand", text: "Very clean and cosy room and spotless bathroom… Centrally located, walking distance to town." },
+];
+
 export const reviews: { name: string; text: string }[] = [
   { name: "Tanya Mariyam Anoj", text: "Had a wonderful 3-day stay here in Munnar. The place is very calm, peaceful, and conveniently located inside Munnar town while still offering a relaxing nature vibe. The host was extremely welcoming, friendly, and helpful throughout our stay. The cleanliness was top-notch, and the rooms were very neat and comfortable. The peaceful atmosphere made our stay even more enjoyable. Highly recommended for anyone looking for a relaxing and comfortable homestay experience in Munnar." },
   { name: "Suriya Narayanan", text: "Wonderful room with awesome scenarios, with flowers, mist and mountain views. Also you will be welcomed by 2 cute kittens." },
