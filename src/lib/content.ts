@@ -22,6 +22,21 @@ export const faqs = [
 /** The house rules; check-in and check-out times come from the dashboard (Settings). */
 /** Terms, grouped as the Terms & Conditions page shows them. */
 export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
+  general: [
+    "These terms apply to bookings made through this website, by phone, or through any third-party source where our brand is listed",
+    "The homestay acts solely as a facilitator of accommodation services. It is independently run and is not under any other organisation",
+    "This website describes and displays the homestay and its services, and lets you book them",
+    "By booking, you confirm and warrant that you are acting in your personal capacity and not on behalf of any business, enterprise, association or other legal entity. Company, group and campus bookings are arranged with us directly",
+    "The homestay may amend or revise these terms, in whole or in part, at any time at its sole discretion. The terms in effect when you book apply to that reservation, so please review them from time to time",
+    "You are responsible for having the device, software and internet connection needed to use this website, complete a booking and receive booking notifications",
+  ],
+  authority: [
+    "By using this website or placing a booking, you confirm that you are at least 18 years old and have the legal capacity to enter into a binding agreement, for yourself and for anyone you book for",
+  ],
+  binding: [
+    "All bookings should be made through this website",
+    "Any earlier verbal assurance, marketing or promotion that is not expressly included in your digital booking confirmation is for information only and is not part of the agreement between you and the homestay",
+  ],
   reservation: [
     "All bookings are subject to availability",
     "The full amount is paid online when you book; nothing is due at check-in",
@@ -53,7 +68,10 @@ export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
   foreign: ["All foreign nationals must have a valid passport with a valid visa"],
 });
 
-export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => Object.values(termsFor(property)).flat();
+export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => {
+  const { general: _g, authority: _a, binding: _b, ...rules } = termsFor(property); // legal terms are not house rules
+  return Object.values(rules).flat();
+};
 
 export const amenities = ["Free parking", "Free Wi-Fi", "Breakfast available", "Private check-in and check-out", "Car hire", "Hot water geyser"];
 

@@ -15,6 +15,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"; // reads the owner's refund policy from the dashboard
 
 const SECTIONS = [
+  ["general", "General terms"],
+  ["authority", "Age & authority to contract"],
+  ["binding", "Binding nature of booking"],
   ["reservation", "Reservation policy"],
   ["cancellation", "Cancellation & changes"],
   ["check-in", "Check-in & check-out"],
@@ -47,6 +50,9 @@ export default async function TermsPage() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
         <Toc items={SECTIONS} />
         <div className="flex min-w-0 flex-col gap-14 [&>section]:scroll-mt-32">
+        {list("general", terms.general)}
+        {list("authority", terms.authority)}
+        {list("binding", terms.binding)}
         {list("reservation", terms.reservation)}
 
         <section id="cancellation" className="flex flex-col gap-4">
