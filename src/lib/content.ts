@@ -35,8 +35,7 @@ export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) 
   "Outside food and drinks are allowed (no alcohol in the rooms)",
   "Firearms, ammunition, explosives and other weapons are strictly forbidden on the premises",
   "Parking is subject to availability",
-  "Images are for representation only; the actual room may differ",
-  "Images are for representation only; the actual room may differ in colour or layout in colour or layout",
+  "Images are for representation only; the actual room may differ in colour or layout",
   "Room rates may change with availability and season",
 ];
 
