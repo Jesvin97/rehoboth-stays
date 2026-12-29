@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CheckoutHeader } from "@/components/book/CheckoutHeader";
 import { Checkout } from "@/components/book/Checkout";
 import { parseSelection, type SearchParams } from "@/lib/booking-params";
-import { getRoom } from "@/lib/rooms";
+import { getRoom, isSecondRoom } from "@/lib/rooms";
 import { getCatalog } from "@/lib/catalog";
 import { mergeRoom } from "@/lib/catalog-merge";
 
@@ -16,6 +16,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const sel = parseSelection(await searchParams);
   const base = getRoom(sel.room);
   if (!base) redirect("/rooms");
+  if (sel.also && !isSecondRoom(sel.room, sel.also)) redirect("/rooms");
   const room = mergeRoom(base, await getCatalog());
   return (
     <>

@@ -6,7 +6,7 @@ import type { Quote, QuoteInput } from "./pricing";
 /** The live price from /api/quote (the dashboard's price). Keeps the last answer on screen while a new one loads. */
 export function useQuote(input: QuoteInput): { q: Quote | null; error: string } {
   const [res, setRes] = useState<{ q: Quote | null; error: string }>({ q: null, error: "" });
-  const body = JSON.stringify({ room: input.roomSlug, checkIn: input.checkIn, checkOut: input.checkOut, adults: input.adults, children: input.children, addOns: input.addOns, coupon: input.coupon ?? null });
+  const body = JSON.stringify({ room: input.roomSlug, also: input.also, checkIn: input.checkIn, checkOut: input.checkOut, adults: input.adults, children: input.children, addOns: input.addOns, coupon: input.coupon ?? null });
   useEffect(() => {
     const ctl = new AbortController();
     const t = setTimeout(async () => {

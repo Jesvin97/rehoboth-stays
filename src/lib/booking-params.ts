@@ -11,6 +11,8 @@ export type Stay = {
 
 export type BookingSelection = Stay & {
   room: string;
+  /** The second room, when two are booked together. */
+  also?: string;
   addOns: string[];
 };
 
@@ -37,7 +39,7 @@ export function parseStay(sp: SearchParams): Stay {
 
 export function parseSelection(sp: SearchParams): BookingSelection {
   const picked = (one(sp.addons) ?? "").split(",").filter((a) => /^[a-z0-9-]{1,40}$/.test(a)).slice(0, 20); // the dashboard rejects codes it doesn't know
-  return { ...parseStay(sp), room: one(sp.room) ?? "", addOns: picked };
+  return { ...parseStay(sp), room: one(sp.room) ?? "", also: one(sp.also), addOns: picked };
 }
 
 export function stayQuery(s: Stay) {
@@ -46,6 +48,7 @@ export function stayQuery(s: Stay) {
 
 export function selectionQuery(s: BookingSelection) {
   const q = new URLSearchParams({ room: s.room, in: s.checkIn, out: s.checkOut, adults: String(s.adults), children: String(s.children) });
+  if (s.also) q.set("also", s.also);
   if (s.addOns.length) q.set("addons", s.addOns.join(","));
   return q.toString();
 }

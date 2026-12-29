@@ -105,3 +105,10 @@ export function getRoom(slug: string | null | undefined) {
   return rooms.find((r) => r.slug === slug);
 }
 
+
+/** The identical rooms a guest can take one or two of; all three is the "whole-home" entry. */
+export const SINGLE_ROOMS = ["room-1", "room-2", "room-3"];
+/** How many rooms a party needs: two adults and one child to a room. */
+export const roomsNeeded = (adults: number, children: number) => Math.max(1, Math.ceil(adults / 2), children);
+/** A valid second room for a two-room booking. */
+export const isSecondRoom = (first: string, also: string) => also !== first && SINGLE_ROOMS.includes(first) && SINGLE_ROOMS.includes(also);

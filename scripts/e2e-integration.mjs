@@ -232,6 +232,19 @@ try {
   check("a valid request works once and cannot be replayed", first.status === 200 && replay.status === 401, `${first.status}/${replay.status}`);
   d = await dash("POST", `/api/public/bookings/${A.ref}/payment`, { orderId: String(cfOrder.cf_order_id), paymentId: "forged", amount: 1 });
   check("the website cannot confirm a booking with the wrong amount", d.status === 409, `${d.status} ${JSON.stringify(d.json)}`);
+
+  // ===== two rooms in one booking =====
+  r = await web("POST", "/api/pay/order", order("room-1", 150, 2, { also: "room-2", adults: 4, guest: guest({ name: "Big Family", phone: "9555555555" }) }));
+  const two = r.json;
+  check("two rooms can be booked online for four adults, at twice the price", r.status === 200 && two?.amount === 10500, JSON.stringify(two));
+  r = await web("GET", `/api/availability?${stayQuery(150)}`);
+  check("both rooms then show as booked", ["room-1", "room-2"].every((x) => r.json?.unavailable?.includes(x)) && !r.json.unavailable.includes("room-3"), JSON.stringify(r.json));
+  await payOnCashfree(two?.ref);
+  r = await web("POST", "/api/pay/verify", { ref: two?.ref });
+  check("one payment confirms the two-room booking", r.status === 200 && r.json?.ok === true && dbq("SELECT status, extra_room_id FROM bookings WHERE code=?", two?.ref)[0]?.status === "confirmed", JSON.stringify(r.json));
+  r = await web("POST", "/api/cancel", { ref: two?.ref, phone: "9555555555", action: "confirm", reason: "Change of plans" });
+  const after = await web("GET", `/api/availability?${stayQuery(150)}`);
+  check("cancelling once frees both rooms", r.status === 200 && !after.json?.unavailable?.includes("room-1") && !after.json?.unavailable?.includes("room-2"), JSON.stringify([r.json, after.json]));
 } catch (e) {
   failed++;
   console.error("TEST RUN STOPPED:", e.message);
