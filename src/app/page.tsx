@@ -49,7 +49,7 @@ export default async function HomePage() {
     { label: "Contact", lines: [site.address, site.phone, site.email] },
   ];
   return (
-    <SiteShell overlayHeader>
+    <SiteShell>
       <Hero />
       <SectionNav />
 
@@ -58,7 +58,7 @@ export default async function HomePage() {
           <h2 className="h2 dash">A family homestay in Munnar</h2>
           <p className="text-ink-soft">
             A warm local family hosts you in Nullatanni, minutes from Munnar town, among tea hills and flower gardens.
-            Flowers line the courtyard path, lanterns light the verandah, and St Michael&apos;s Church is next door.
+            Flowers line the courtyard path and lanterns light the verandah, with shops and sights a short ride away.
           </p>
           <Link href="/about" className="more-link self-start">About us</Link>
         </div>
@@ -72,9 +72,18 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section id="reviews" aria-label="Guest reviews">
+        <div className="container-x py-14">
+          <Reviews />
+        </div>
+      </section>
+
       <section id="highlights" className="bg-paper">
         <div className="container-x flex flex-col gap-8 py-14">
-          <h2 className="h2 dash">Highlights</h2>
+          <div className="grid items-end gap-4 lg:grid-cols-[1fr_1fr]">
+            <h2 className="h2 dash">Highlights</h2>
+            <p className="text-ink-soft">A quiet home with flowers at the door, a verandah for the evenings and gardens all around, close to Munnar town.</p>
+          </div>
           <ul className="grid gap-6 md:grid-cols-3">
             {highlights.map((h) => (
               <li key={h.title} className="flex flex-col gap-3">
@@ -132,12 +141,6 @@ export default async function HomePage() {
           <a href={site.social.maps} className="more-link self-start" target="_blank" rel="noopener noreferrer">Open Google Maps</a>
         </div>
         <iframe title="Map showing the homestay" src="https://www.google.com/maps?q=10.0872785,77.0580267&z=15&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full min-h-[360px] w-full border-0" />
-      </section>
-
-      <section id="reviews" aria-label="Guest reviews" className="bg-paper">
-        <div className="container-x py-14">
-          <Reviews />
-        </div>
       </section>
 
       <section id="faq" className="container-x flex flex-col gap-8 py-14">

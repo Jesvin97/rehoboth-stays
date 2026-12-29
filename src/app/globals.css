@@ -50,8 +50,8 @@
   --color-error-bg: #fbeae3;
   --color-error-ink: #7a2e14;
 
-  --font-sans: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel Variable", Georgia, serif;
 
   --radius-sm: 2px;
   --radius-md: 3px;
@@ -89,8 +89,8 @@
     background: #fff;
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-weight: 400;
-    line-height: 1.6;
+    font-weight: 300;
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -138,7 +138,7 @@
 
   /* Section heading: serif, light, generous */
   .h2 {
-    @apply font-display text-[clamp(28px,3.2vw,42px)] font-medium uppercase leading-[1.15] text-ink;
+    @apply font-display text-[clamp(26px,3vw,38px)] font-normal uppercase leading-[1.15] text-ink;
   }
   /* A short rule before a left-aligned heading */
   .dash::before,

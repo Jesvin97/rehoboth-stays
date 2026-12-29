@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/jost";
-import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/cinzel";
 import "./globals.css";
 import { site } from "@/lib/site";
 
