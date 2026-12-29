@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
-import { placeGroups } from "@/lib/content";
+import { nearby, placeGroups } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -21,6 +21,18 @@ export default function ExplorePage() {
             route, or to arrange a driver.
           </p>
         </div>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="font-display text-[30px] font-medium">How far from the home</h2>
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {nearby.map((p) => (
+              <li key={p.name} className="flex flex-col gap-1 border border-line p-5">
+                <strong className="font-display text-[28px] font-medium">{p.km} km</strong>
+                <span className="text-ink-soft">{p.name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <nav aria-label="Directions" className="flex flex-wrap gap-3">
           {placeGroups.map((g) => (
