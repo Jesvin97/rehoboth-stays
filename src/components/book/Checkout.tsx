@@ -248,12 +248,13 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
 
   const chip = (on: boolean) =>
     `min-h-[38px] rounded-full border-[1.5px] px-3.5 text-sm font-medium transition-colors ${on ? "border-accent bg-accent-tint text-accent-dark" : "border-line-mid bg-white text-ink hover:border-accent"}`;
-  const heading = "font-display text-2xl font-medium";
+  const heading = "font-display text-xl uppercase text-center";
   const alert = "rounded-[3px] bg-error-bg px-3.5 py-3 text-sm text-error-ink";
 
   return (
-    <div className="min-h-[70vh] bg-paper pb-10">
-      <div className="mx-auto flex max-w-[600px] flex-col gap-3 px-4 pt-6">
+    <div className="min-h-[70vh] pb-10">
+      <div className="mx-auto flex max-w-[600px] flex-col gap-3 px-4 pt-8">
+        <h1 className="h2 ornament text-center">Book your stay</h1>
         <div className="flex items-center justify-between gap-3">
           {step ? (
             <button type="button" onClick={back} className="inline-flex min-h-9 items-center gap-1.5 font-semibold"><ChevronLeft size={18} /> Back</button>

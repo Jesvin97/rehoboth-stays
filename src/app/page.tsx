@@ -72,7 +72,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="reviews" aria-label="Guest reviews">
+      <section id="reviews" aria-label="Testimonials">
         <div className="container-x py-14">
           <Reviews />
         </div>

@@ -24,7 +24,10 @@ export function Callback() {
     e.preventDefault();
     if (name.trim().length < 2) return setErr("Please add your name.");
     if (!isValidMobile(digits)) return setErr("Enter a valid 10-digit mobile number.");
-    if (!consent) return setErr("Please tick the box to agree before we call you.");
+    if (!consent) {
+      document.getElementById("cb-consent")?.focus(); // take the guest straight to the box they missed
+      return setErr("Please tick the box to agree, then press Request a callback.");
+    }
     setErr("");
     fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "callback", name: name.trim(), phone: digits, note: time, consent: true }) }).catch(() => {});
     const msg = `Hello! Please call me back about a stay.\nName: ${name.trim()}\nPhone: +91 ${digits}\nBest time: ${time}`;
