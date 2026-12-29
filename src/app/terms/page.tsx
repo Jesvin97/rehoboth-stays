@@ -16,10 +16,11 @@ export const dynamic = "force-dynamic"; // reads the owner's refund policy from 
 
 const SECTIONS = [
   ["general", "General terms"],
+  ["service", "Right to deny service"],
   ["authority", "Age & authority to contract"],
   ["binding", "Binding nature of booking"],
   ["reservation", "Reservation policy"],
-  ["cancellation", "Cancellation & changes"],
+  ["cancellation", "Cancellation & refunds"],
   ["check-in", "Check-in & check-out"],
   ["rules", "Stay policy"],
   ["food", "Food & beverage policy"],
@@ -51,12 +52,13 @@ export default async function TermsPage() {
         <Toc items={SECTIONS} />
         <div className="flex min-w-0 flex-col gap-14 [&>section]:scroll-mt-32">
         {list("general", terms.general)}
+        {list("service", terms.service)}
         {list("authority", terms.authority)}
         {list("binding", terms.binding)}
         {list("reservation", terms.reservation)}
 
         <section id="cancellation" className="flex flex-col gap-4">
-          <h2 className="font-display text-[28px] font-medium">Cancellation &amp; changes</h2>
+          <h2 className="font-display text-[28px] font-medium">Cancellation &amp; refunds</h2>
           <h3 className="font-display text-xl font-medium">Cancellation</h3>
           <p className="text-ink-soft">
             The full amount is paid online at the time of booking through Cashfree. Nothing is due at check-in.
@@ -83,6 +85,8 @@ export default async function TermsPage() {
             Cancel online any time before check-in at <Link href="/book/cancel">Cancel a booking</Link> with your booking ID and mobile number. You will see your exact refund before you confirm. If you book dates that someone else booked while you were paying, you are refunded in full automatically.
           </p>
           <p className="text-ink-soft">The homestay may cancel a stay if these policies are not followed, or if the owner has a concern. Guests who cheat, disturb the peace or cause trouble to the owners or others are responsible for the consequences and may be asked to leave.</p>
+          <h3 className="font-display text-xl font-medium">No-show</h3>
+          <p className="text-ink-soft">If you do not arrive and have not cancelled, no refund is given.</p>
           <h3 className="font-display text-xl font-medium">Refunds</h3>
           <p className="text-ink-soft">
             Each refund is approved by the homestay, then goes back to the original payment method through Cashfree within 10 days. Questions? Call {site.phone} with your booking ID. Times are in IST.

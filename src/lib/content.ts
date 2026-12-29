@@ -30,6 +30,9 @@ export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
     "The homestay may amend or revise these terms, in whole or in part, at any time at its sole discretion. The terms in effect when you book apply to that reservation, so please review them from time to time",
     "You are responsible for having the device, software and internet connection needed to use this website, complete a booking and receive booking notifications",
   ],
+  service: [
+    "The homestay reserves the right, at its sole discretion, to deny service",
+  ],
   authority: [
     "By using this website or placing a booking, you confirm that you are at least 18 years old and have the legal capacity to enter into a binding agreement, for yourself and for anyone you book for",
   ],
@@ -69,7 +72,7 @@ export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
 });
 
 export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) => {
-  const { general: _g, authority: _a, binding: _b, ...rules } = termsFor(property); // legal terms are not house rules
+  const { general: _g, authority: _a, binding: _b, service: _s, ...rules } = termsFor(property); // legal terms are not house rules
   return Object.values(rules).flat();
 };
 
