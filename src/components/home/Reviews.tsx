@@ -22,7 +22,7 @@ export function Reviews() {
         </ul>
       ) : null}
       <h3 className="mt-2 font-display text-2xl font-medium">Travellers from abroad</h3>
-      <p className="text-sm text-muted">From Tripadvisor, 2016 to 2017, shortened.</p>
+      <p className="text-sm text-muted">Our short summaries of their Tripadvisor reviews, 2016 to 2017.</p>
       <ul className="flex w-full flex-wrap justify-center gap-3 text-left">
         {abroadReviews.map((r) => (
           <li key={r.name} className="flex w-full flex-col gap-3 bg-white p-5 shadow-soft sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)]">

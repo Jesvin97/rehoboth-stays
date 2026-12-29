@@ -32,17 +32,17 @@ export const houseRulesFor = (property?: { checkIn: string; checkOut: string }) 
 export const amenities = ["Free parking", "Free Wi-Fi", "Breakfast available", "Private check-in and check-out", "Car hire", "Hot water geyser"];
 
 /** Real guest reviews only, copied word for word from the Google listing. */
-/** Excerpts in the guests' own words from Tripadvisor, 2016 to 2017. */
+/** Our short summaries of Tripadvisor reviews (2016 to 2017), not quotes. */
 export const abroadReviews = [
-  { name: "Seniorbird", from: "Bristol, UK", text: "Spotlessly clean… One of the biggest, softest most comfortable beds I've slept in in India… Anish the owner couldn't be more helpful and friendly." },
-  { name: "MonaLinVampire", from: "Portsmouth, UK", text: "We love the room as it is extremely clean and spacious… The host family is very friendly and helpful." },
-  { name: "HankMutsaers", from: "Amsterdam", text: "Nice and friendly homestay. Quiet and clean. Good beds and warm shower… And tips on where to hike." },
-  { name: "Joanacnp", from: "Lisbon, Portugal", text: "The rooms are spotless and private as they are outside the main house." },
-  { name: "Vamithra S", from: "Bangkok, Thailand", text: "Very clean and cosy room and spotless bathroom… Centrally located, walking distance to town." },
+  { name: "Seniorbird", from: "Bristol, UK", text: "Found it spotless and peaceful, with a very comfortable bed and a helpful host." },
+  { name: "MonaLinVampire", from: "Portsmouth, UK", text: "Loved the clean, spacious room, the sitting area outside and the friendly family." },
+  { name: "HankMutsaers", from: "Amsterdam", text: "Enjoyed the quiet, clean stay, good beds, warm shower and hiking tips." },
+  { name: "Joanacnp", from: "Lisbon, Portugal", text: "Said the rooms are spotless and private, with nice people around." },
+  { name: "Vamithra S", from: "Bangkok, Thailand", text: "Liked the clean, cosy room, the view and the walk to town." },
 ];
 
 export const reviews: { name: string; text: string }[] = [
-  { name: "Tanya Mariyam Anoj", text: "Had a wonderful 3-day stay here in Munnar. The place is very calm, peaceful, and conveniently located inside Munnar town while still offering a relaxing nature vibe. The host was extremely welcoming, friendly, and helpful throughout our stay. The cleanliness was top-notch, and the rooms were very neat and comfortable. The peaceful atmosphere made our stay even more enjoyable. Highly recommended for anyone looking for a relaxing and comfortable homestay experience in Munnar." },
+  { name: "Tanya Mariyam Anoj", text: "Had a wonderful 3-day stay here in Munnar. The place is very calm, peaceful, and conveniently located… The cleanliness was top-notch, and the rooms were very neat and comfortable." },
   { name: "Suriya Narayanan", text: "Wonderful room with awesome scenarios, with flowers, mist and mountain views. Also you will be welcomed by 2 cute kittens." },
   { name: "Ananya Krishna", text: "It is a great budget-friendly stay located conveniently close to the Munnar's main attractions. The hospitality and the neat, well-maintained rooms made our visit truly memorable and hassle-free. Overall, the experience was incredible." },
   { name: "Dustu Mondal", text: "I stayed here for a week One of the best room i never stayed in before and also its budget friendly everyone must stay here 😍" },
