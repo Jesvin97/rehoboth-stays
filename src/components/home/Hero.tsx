@@ -58,7 +58,7 @@ export function Hero() {
 
   return (
     <section className="relative" aria-roledescription="carousel" aria-label="Photos of the homestay">
-      <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-forest text-center">
+      <div className="relative flex min-h-[72svh] flex-col items-center justify-center overflow-hidden bg-forest text-center">
         {heroSlides.map((s, i) =>
           s.src ? (
             <div
@@ -84,13 +84,13 @@ export function Hero() {
         )}
         <div className="absolute inset-0 bg-linear-to-b from-night/55 via-night/15 via-40% to-night/60" aria-hidden="true" />
 
-        <div className="relative flex max-w-[860px] flex-col items-center gap-6 px-4 pb-40 pt-36">
+        <div className="relative flex max-w-[860px] flex-col items-center gap-5 px-4 pb-36 pt-16">
           <h1 className="flex flex-col gap-4">
             <span className="text-[15px] font-medium text-gold-light">Homestay in {site.region}</span>
-            <span className="font-display text-[clamp(44px,7vw,88px)] font-medium leading-[1.02] text-white">{site.name}</span>
+            <span className="font-display text-[clamp(32px,5vw,60px)] font-normal uppercase leading-[1.15] text-white">{site.name}</span>
           </h1>
           <div className="ornament text-gold-light before:bg-gold-light after:bg-gold-light" aria-hidden="true">✦</div>
-          <p className="max-w-[560px] text-lg font-light text-white/90">Three private rooms with a garden and verandah, near St Michael&apos;s Church, Nullatanni. Book one room or the whole home.</p>
+          <p className="max-w-[560px] text-lg font-light text-white/90">Three private rooms with a garden and verandah in Nullatanni, minutes from Munnar town.</p>
         </div>
 
       </div>
@@ -137,7 +137,7 @@ export function Hero() {
               {guestsOpen ? (
                 <div className="animate-pop absolute left-0 top-full z-20 mt-1 flex w-[320px] max-w-[calc(100vw-48px)] flex-col gap-4 border border-line bg-white p-5 shadow-float">
                   <Stepper label="Adults" hint="13 years and above" value={adults} min={1} max={10} onChange={setAdults} />
-                  <Stepper label="Children" hint="Under 10" value={children} min={0} max={3} onChange={setChildren} />
+                  <Stepper label="Children" hint="11 or under" value={children} min={0} max={6} onChange={setChildren} />
                   <button type="button" onClick={() => setGuestsOpen(false)} className="btn-primary">Done</button>
                 </div>
               ) : null}

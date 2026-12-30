@@ -1,4 +1,4 @@
-import { getRoom } from "./rooms";
+import { getRoom, isSecondRoom } from "./rooms";
 import { nightsBetween, parseISO, todayIST } from "./dates";
 
 /**
@@ -18,6 +18,7 @@ export type CouponCode = (typeof coupons)[number]["code"];
 
 export type QuoteInput = {
   roomSlug: string;
+  also?: string;
   checkIn: string;
   checkOut: string;
   adults: number;
@@ -64,11 +65,13 @@ export function quote(input: QuoteInput): Quote | QuoteError {
   const nights = nightsBetween(input.checkIn, input.checkOut);
   if (nights < 1) return { ok: false, error: "Check-out must be after check-in." };
   if (nights > 30) return { ok: false, error: "Stays longer than 30 nights, please contact us." };
-  if (input.adults < 1 || input.adults > room.maxAdults) return { ok: false, error: `This room takes up to ${room.maxAdults} adults.` };
-  if (input.children < 0 || input.children > room.maxChildren) return { ok: false, error: `This room takes up to ${room.maxChildren} children.` };
+  if (input.also && !isSecondRoom(input.roomSlug, input.also)) return { ok: false, error: "Room not found." };
+  const count = input.also ? 2 : 1;
+  if (input.adults < 1 || input.adults > room.maxAdults * count) return { ok: false, error: `${count === 2 ? "Two rooms take" : "This room takes"} up to ${room.maxAdults * count} adults.` };
+  if (input.children < 0 || input.children > room.maxChildren * count) return { ok: false, error: `${count === 2 ? "Two rooms take" : "This room takes"} up to ${room.maxChildren * count} children.` };
 
   // Demo-mode price only: with the dashboard connected, /api/quote answers with the dashboard's own price.
-  const nightlyRate = room.demoRate;
+  const nightlyRate = room.demoRate * count;
   const roomTotal = nightlyRate * nights;
   const extraAdults = 0;
   const extraAdultTotal = 0;

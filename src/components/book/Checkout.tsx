@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { Room } from "@/lib/rooms";
+import { roomsNeeded, SINGLE_ROOMS, type Room } from "@/lib/rooms";
 import { inr } from "@/lib/pricing";
 import { useCatalog } from "@/lib/use-catalog";
 import { tiersFrom } from "@/lib/cancellation";
@@ -11,7 +11,7 @@ import { useQuote } from "@/lib/use-quote";
 import { addDays, nightsBetween, todayIST } from "@/lib/dates";
 import { RefundTimeline } from "../ui/RefundTimeline";
 import { houseRulesFor } from "@/lib/content";
-import { site, whatsappLink } from "@/lib/site";
+import { site } from "@/lib/site";
 import { selectionQuery, type BookingSelection } from "@/lib/booking-params";
 import type { CheckoutRequest } from "@/lib/booking-schema";
 import { loadCashfree, openCashfree } from "@/lib/cashfree-client";
@@ -23,7 +23,6 @@ import { ChevronLeft, Lock } from "../ui/Icons";
 import { PriceSummary } from "./PriceSummary";
 import { MockGateway } from "./MockGateway";
 
-const KINDS = ["Family or friends", "Group booking", "Company booking", "Campus or college trip"];
 const STEPS = ["Mobile number", "Email", "Your name", "Your stay", "Pay"];
 const REQUESTS = ["Early check-in", "Late check-out", "Celebrating something", "Airport pickup", "Ground-floor room"];
 
@@ -40,11 +39,11 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const [checkOut, setCheckOut] = useState(initial.checkOut);
   const [adultsWanted, setAdults] = useState(initial.adults);
   const [childrenWanted, setChildren] = useState(initial.children);
-  const adults = Math.min(adultsWanted, room.maxAdults);
-  const children = Math.min(childrenWanted, room.maxChildren);
+  const also = initial.also;
+  const rooms = room.slug === "whole-home" ? 3 : also ? 2 : 1;
+  const adults = Math.min(adultsWanted, 6); // three rooms in the house: two adults and two children each
+  const children = Math.min(childrenWanted, 6);
   const [step, setStep] = useState(0);
-  const [kind, setKind] = useState(KINDS[0]);
-  const [twoRooms, setTwoRooms] = useState(false);
   const [coupon, setCoupon] = useState<string | null>(null);
 
   // Guest
@@ -79,16 +78,19 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const digits = phone; // already cleaned to at most 10 digits as the guest types
   const catalog = useCatalog();
   const tiers = catalog ? tiersFrom(catalog.cancellation) : undefined;
-  const { q } = useQuote({ roomSlug: room.slug, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
+  const { q } = useQuote({ roomSlug: room.slug, also, checkIn, checkOut, adults, children, addOns: initial.addOns, coupon });
   const datesValid = nightsBetween(checkIn, checkOut) >= 1 && checkIn >= today;
   const guestLabel = `${adults} ${adults === 1 ? "adult" : "adults"}${children ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}`;
 
   const { unavailable } = useUnavailableRooms(datesValid ? checkIn : "", datesValid ? checkOut : "");
-  const datesBooked = unavailable.includes(room.slug);
+  const free = SINGLE_ROOMS.filter((x) => !unavailable.includes(x));
+  const datesBooked = unavailable.includes(room.slug) || (also ? unavailable.includes(also) : false);
+  const needed = roomsNeeded(adults, children);
 
   const missing: string[] = [];
   if (!datesValid || !q) missing.push("valid dates");
   if (datesBooked) missing.push("dates that are still available");
+  if (rooms < needed) missing.push("enough rooms for your guests");
   if (!isValidMobile(digits)) missing.push("a valid 10-digit mobile number");
   if (otpOn && !otpToken) missing.push("email verification");
   if (name.trim().length < 2) missing.push("your name");
@@ -97,23 +99,25 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   if (!agree) missing.push("agreeing to the house rules");
   if (!consent) missing.push("consent to the privacy notice");
 
-  // The rooms are identical: "1" books any free one, "3" books the whole home. Two needs the host (dashboard books one or all).
-  const singles = ["room-1", "room-2", "room-3"];
-  const rooms = twoRooms ? 2 : room.slug === "whole-home" ? 3 : 1;
-  const askHost = kind !== KINDS[0] || twoRooms;
+  // The rooms are identical: we pick free ones; all three is the "whole-home" booking.
   function pickRooms(n: number) {
-    setTwoRooms(n === 2);
-    if (n === 2) return;
-    const slug = n === 3 ? "whole-home" : singles.find((x) => !unavailable.includes(x)) ?? singles[0];
-    router.replace(`/book?${selectionQuery({ room: slug, checkIn, checkOut, adults, children, addOns: initial.addOns })}`, { scroll: false });
+    const pick = [...free, ...SINGLE_ROOMS.filter((x) => !free.includes(x))];
+    const next = { room: n === 3 ? "whole-home" : pick[0], also: n === 2 ? pick[1] : undefined };
+    router.replace(`/book?${selectionQuery({ ...next, checkIn, checkOut, adults, children, addOns: initial.addOns })}`, { scroll: false });
   }
+  // A third adult (or second child) moves the booking to another room by itself, if one is free.
+  useEffect(() => {
+    if (rooms < needed && needed <= free.length) pickRooms(needed);
+  }, [needed, rooms, free.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shortOfRooms = datesValid && (rooms < needed || datesBooked) && free.length < Math.max(needed, rooms);
+  const shortMessage = free.length ? `Only ${free.length} ${free.length === 1 ? "room is" : "rooms are"} available on these dates.` : "All rooms are booked on these dates.";
 
   const emailOk = email.trim() === "" ? !otpOn : /^\S+@\S+\.\S+$/.test(email.trim()) && verified;
   const stepError = [
     isValidMobile(digits) ? "" : "Enter a valid 10-digit mobile number.",
     emailOk ? "" : otpOn ? "Enter your email and verify the code." : "Check the email address, or leave it empty.",
     name.trim().length < 2 ? "Enter your name." : bookingFor === "other" && otherName.trim().length < 2 ? "Enter the guest's name." : bookingFor === "other" && otherPhone && !isValidMobile(otherPhone) ? "Check the guest's mobile number." : "",
-    !datesValid || !q ? "Choose valid dates." : datesBooked ? "Those dates are booked. Choose other dates or fewer rooms." : "",
+    !datesValid || !q ? "Choose valid dates." : shortOfRooms ? shortMessage : datesBooked || rooms < needed ? "Choose a different number of rooms or other dates." : "",
     "",
   ][step];
   function next(e: React.FormEvent) {
@@ -193,6 +197,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
     setPaying(true);
     const body: CheckoutRequest = {
       room: room.slug,
+      also,
       checkIn,
       checkOut,
       adults,
@@ -248,12 +253,13 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
 
   const chip = (on: boolean) =>
     `min-h-[38px] rounded-full border-[1.5px] px-3.5 text-sm font-medium transition-colors ${on ? "border-accent bg-accent-tint text-accent-dark" : "border-line-mid bg-white text-ink hover:border-accent"}`;
-  const heading = "font-display text-2xl font-medium";
+  const heading = "font-display text-xl uppercase text-center";
   const alert = "rounded-[3px] bg-error-bg px-3.5 py-3 text-sm text-error-ink";
 
   return (
-    <div className="min-h-[70vh] bg-paper pb-10">
-      <div className="mx-auto flex max-w-[600px] flex-col gap-3 px-4 pt-6">
+    <div className="min-h-[70vh] pb-10">
+      <div className="mx-auto flex max-w-[600px] flex-col gap-3 px-4 pt-8">
+        <h1 className="h2 ornament text-center">Book your stay</h1>
         <div className="flex items-center justify-between gap-3">
           {step ? (
             <button type="button" onClick={back} className="inline-flex min-h-9 items-center gap-1.5 font-semibold"><ChevronLeft size={18} /> Back</button>
@@ -321,9 +327,6 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           {step === 3 ? (
             <>
               <h2 className={heading}>Is this your stay?</h2>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Type of booking">
-                {KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} className={chip(kind === k)} onClick={() => setKind(k)}>{k}</button>)}
-              </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="field-label">
                   Check-in
@@ -335,17 +338,9 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                 </label>
               </div>
               <Stepper label="Rooms" value={rooms} min={1} max={3} onChange={pickRooms} />
-              <Stepper label="Adults" hint="10+ years" value={adults} min={1} max={room.maxAdults} onChange={setAdults} />
-              <Stepper label="Children" hint="Under 10" value={children} min={0} max={room.maxChildren} onChange={setChildren} />
-              {askHost ? (
-                <div role="status" className="flex flex-col gap-3 rounded-xl bg-accent-wash p-4">
-                  <p>For {twoRooms && kind === KINDS[0] ? "two rooms" : "group, company and campus bookings"}, please talk to {site.name} directly.</p>
-                  <div className="flex flex-wrap gap-2.5">
-                    <a className="btn-primary" href={whatsappLink(`Hello, I am ${name.trim()}. ${kind}, ${rooms} room(s), ${adults} adults, ${children} children, ${checkIn} to ${checkOut}.`)}>WhatsApp us</a>
-                    <a className="btn-outline" href={site.phoneHref}>Call {site.phone}</a>
-                  </div>
-                </div>
-              ) : (
+              <Stepper label="Adults" hint="12+ years" value={adults} min={1} max={6} onChange={setAdults} />
+              <Stepper label="Children" hint="11 or under" value={children} min={0} max={6} onChange={setChildren} />
+              <p className="text-[13px] text-muted">Each room takes 2 adults and 2 children aged 11 or under.</p>
                 <details>
                   <summary className="cursor-pointer font-semibold">Add a request or GST invoice (optional)</summary>
                   <div className="mt-3 flex flex-col gap-3">
@@ -368,8 +363,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                     ) : null}
                   </div>
                 </details>
-              )}
-              {datesBooked ? <p role="alert" className={alert}>Sorry, those dates are already booked.</p> : null}
+              {shortOfRooms ? <p role="alert" className={alert}>{shortMessage}</p> : null}
             </>
           ) : null}
 
@@ -377,7 +371,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
             <>
               <h2 className={heading}>Check and pay</h2>
               <p className="text-ink-soft">{name.trim()} · {digits}{email.trim() ? ` · ${email.trim()}` : ""}</p>
-              <PriceSummary room={room} checkIn={checkIn} checkOut={checkOut} guestLabel={guestLabel} q={q} coupon={coupon} onCoupon={setCoupon} />
+              <PriceSummary room={also ? { ...room, name: `2 × ${room.name}` } : room} checkIn={checkIn} checkOut={checkOut} guestLabel={guestLabel} q={q} coupon={coupon} onCoupon={setCoupon} />
               <details>
                 <summary className="cursor-pointer font-semibold">Cancellation policy and house rules</summary>
                 <div className="mt-3 flex flex-col gap-3">
@@ -401,7 +395,7 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
           ) : (
             <>
               {tried && stepError ? <p role="alert" className={alert}>{stepError}</p> : null}
-              {step === 3 && askHost ? null : <button type="submit" className="btn-primary min-h-12 rounded-xl text-[17px]">Continue</button>}
+              {<button type="submit" className="btn-primary min-h-12 rounded-xl text-[17px]">Continue</button>}
             </>
           )}
         </form>

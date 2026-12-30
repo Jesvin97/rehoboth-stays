@@ -5,7 +5,7 @@
  * Ambattu Rehoboth Stays — design tokens.
  * Colours: the original Rehoboth palette (deep green, teal, sage, turmeric).
  * Layout and typography: quiet luxury after tajhotels.com.
- * "accent" is the teal used for buttons, links and highlights.
+ * "accent" is the bronze used for buttons, links and highlights.
  */
 @theme {
   --color-ink: #1c2b24;
@@ -14,15 +14,15 @@
   --color-line: #d5ded7;
   --color-line-soft: #e2e8e3;
   --color-mist: #eef2ee;
-  --color-paper: #f5f7f5;
+  --color-paper: #f5f5f4;
   --color-sage: #c9d3ca;
   --color-forest: #3e5a4c;
-  --color-night: #1c2b24;
+  --color-night: #14140f;
 
-  --color-accent: #1f6b66;
-  --color-accent-dark: #164e4a;
-  --color-accent-tint: #e4f0ec;
-  --color-accent-wash: #f2f8f6;
+  --color-accent: #8a6a24;
+  --color-accent-dark: #6d531b;
+  --color-accent-tint: #f4eddc;
+  --color-accent-wash: #faf7ee;
 
   --color-sage-dim: #9fb0a5;
   --color-line-strong: #a9b8ad;
@@ -50,8 +50,8 @@
   --color-error-bg: #fbeae3;
   --color-error-ink: #7a2e14;
 
-  --font-sans: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel Variable", Georgia, serif;
 
   --radius-sm: 2px;
   --radius-md: 3px;
@@ -86,11 +86,11 @@
   }
 
   body {
-    background: var(--color-paper);
+    background: #fff;
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-weight: 400;
-    line-height: 1.6;
+    font-weight: 300;
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -138,7 +138,16 @@
 
   /* Section heading: serif, light, generous */
   .h2 {
-    @apply font-display text-[clamp(34px,4vw,54px)] font-medium leading-[1.08] text-ink;
+    @apply font-display text-[clamp(26px,3vw,38px)] font-normal uppercase leading-[1.15] text-ink;
+  }
+  /* A short rule before a left-aligned heading */
+  .dash::before,
+  .dash-sm::before {
+    content: "";
+    @apply mr-4 inline-block h-px w-12 bg-current align-middle;
+  }
+  .dash-sm::before {
+    @apply mr-2 w-5;
   }
 
   /* Centred section title block with a gold ornament line */
@@ -146,12 +155,12 @@
     @apply mx-auto flex max-w-[720px] flex-col items-center gap-4 text-center;
   }
   .ornament {
-    @apply flex items-center justify-center gap-3 text-gold;
+    @apply flex items-center justify-center gap-5;
   }
   .ornament::before,
   .ornament::after {
     content: "";
-    @apply block h-px w-14 bg-gold;
+    @apply block h-px w-14 shrink-0 bg-ink-soft;
   }
 
   .btn-primary {

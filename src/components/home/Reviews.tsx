@@ -1,37 +1,39 @@
 "use client";
 
-import { siteLinks } from "@/lib/catalog-merge";
-import { useCatalog } from "@/lib/use-catalog";
+import { useEffect, useState } from "react";
 import { abroadReviews, reviews } from "@/lib/content";
 
+const slides = [...reviews.map((r) => ({ ...r, from: "India" })), ...abroadReviews];
+
+/** One testimonial at a time, moving on by itself; it waits while the guest hovers or is using the arrows. */
 export function Reviews() {
-  const maps = siteLinks(useCatalog()).maps;
+  const [at, setAt] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setAt((i) => (i + 1) % slides.length), 6000);
+    return () => clearInterval(t);
+  }, [paused]);
+  const go = (d: number) => setAt((i) => (i + d + slides.length) % slides.length);
+  const arrow = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-2xl hover:border-accent hover:text-accent";
   return (
-    <div className="flex flex-col items-center gap-5 text-center">
-      <h2 className="h2">Guest reviews</h2>
-      {/* shortcut: rating typed from the Google listing on 29 Dec 2026; update it here when it changes. */}
-      <p className="font-display text-2xl"><span aria-hidden="true" className="text-gold">★ </span>4.3 out of 5 on Google</p>
-      {reviews.length ? (
-        <ul className="grid w-full grid-cols-1 gap-3 text-left md:grid-cols-2 lg:grid-cols-4">
-          {reviews.map((r) => (
-            <li key={r.name} className="flex flex-col gap-3 bg-white p-5 shadow-soft">
-              <p className="text-ink-soft">{r.text}</p>
-              <strong className="mt-auto">{r.name}</strong>
-            </li>
+    <div className="flex flex-col items-center gap-8 text-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <h2 className="h2 ornament">Testimonials</h2>
+      <div className="flex w-full max-w-[880px] items-center gap-3">
+        <button type="button" className={arrow} aria-label="Previous testimonial" onClick={() => go(-1)}>‹</button>
+        <div className="grid flex-1">
+          {slides.map((r, i) => (
+            <figure key={r.name} aria-hidden={i !== at} className={`col-start-1 row-start-1 flex flex-col justify-center gap-4 px-2 transition-opacity duration-700 ${i === at ? "opacity-100" : "invisible opacity-0"}`}>
+              <blockquote className="text-lg text-ink-soft">{r.text}</blockquote>
+              <figcaption>
+                <strong className="block font-display text-lg uppercase">{r.name}</strong>
+                <span className="text-sm text-muted">{r.from}</span>
+              </figcaption>
+            </figure>
           ))}
-        </ul>
-      ) : null}
-      <h3 className="mt-2 font-display text-2xl font-medium">Travellers from abroad</h3>
-      <p className="text-sm text-muted">Our short summaries of their Tripadvisor reviews, 2016 to 2017.</p>
-      <ul className="flex w-full flex-wrap justify-center gap-3 text-left">
-        {abroadReviews.map((r) => (
-          <li key={r.name} className="flex w-full flex-col gap-3 bg-white p-5 shadow-soft sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)]">
-            <p className="text-ink-soft">{r.text}</p>
-            <span className="mt-auto"><strong>{r.name}</strong><span className="text-muted"> · {r.from}</span></span>
-          </li>
-        ))}
-      </ul>
-      {maps ? <a href={maps} className="more-link" target="_blank" rel="noopener noreferrer">All reviews on Google</a> : null}
+        </div>
+        <button type="button" className={arrow} aria-label="Next testimonial" onClick={() => go(1)}>›</button>
+      </div>
     </div>
   );
 }

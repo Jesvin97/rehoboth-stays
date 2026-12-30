@@ -11,14 +11,15 @@ export async function POST(req: Request) {
   }
   const picked = (Array.isArray(b.addOns) ? b.addOns : []).filter((x: unknown): x is string => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 20);
   const coupon = typeof b.coupon === "string" ? b.coupon.slice(0, 40) : null;
-  const input = { roomSlug: b.room, checkIn: b.checkIn, checkOut: b.checkOut, adults: b.adults, children: b.children, addOns: picked, coupon };
+  const also = typeof b.also === "string" ? b.also.slice(0, 40) : undefined;
+  const input = { roomSlug: b.room, also, checkIn: b.checkIn, checkOut: b.checkOut, adults: b.adults, children: b.children, addOns: picked, coupon };
 
   if (!dashboardConfigured()) { // local demo: placeholder rates from rooms.ts
     const q = quote(input);
     return NextResponse.json(q, { status: q.ok ? 200 : 400 });
   }
   const r = await dashboard<{ quote: DashboardQuote }>("POST", "/api/public/quote", {
-    roomSlug: input.roomSlug, checkIn: input.checkIn, checkOut: input.checkOut, adults: input.adults, children: input.children, services: picked, coupon: coupon ?? undefined,
+    roomSlug: input.roomSlug, extraRoomSlug: also, checkIn: input.checkIn, checkOut: input.checkOut, adults: input.adults, children: input.children, services: picked, coupon: coupon ?? undefined,
   });
   if (!r.ok) return NextResponse.json({ ok: false, error: r.status >= 400 && r.status < 500 ? r.error : "We couldn't get the price. Please try again." }, { status: r.status >= 400 && r.status < 500 ? 400 : 502 });
   const { services } = await getCatalog();

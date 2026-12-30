@@ -95,7 +95,7 @@ export function RoomBooking({ room, initial, children }: { room: Room; initial: 
         </div>
         <div className="flex flex-col gap-3 rounded-xl border border-line px-3.5 py-3">
           <Stepper label="Adults" hint={`Up to ${room.maxAdults}`} value={sel.adults} min={1} max={room.maxAdults} onChange={(v) => set({ adults: v })} />
-          <Stepper label="Children" hint="Under 10" value={sel.children} min={0} max={room.maxChildren} onChange={(v) => set({ children: v })} />
+          <Stepper label="Children" hint="11 or under" value={sel.children} min={0} max={room.maxChildren} onChange={(v) => set({ children: v })} />
         </div>
 
         {q ? (
