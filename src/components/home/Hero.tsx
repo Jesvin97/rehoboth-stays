@@ -137,7 +137,7 @@ export function Hero() {
               {guestsOpen ? (
                 <div className="animate-pop absolute left-0 top-full z-20 mt-1 flex w-[320px] max-w-[calc(100vw-48px)] flex-col gap-4 border border-line bg-white p-5 shadow-float">
                   <Stepper label="Adults" hint="13 years and above" value={adults} min={1} max={10} onChange={setAdults} />
-                  <Stepper label="Children" hint="Under 10" value={children} min={0} max={3} onChange={setChildren} />
+                  <Stepper label="Children" hint="Under 12" value={children} min={0} max={6} onChange={setChildren} />
                   <button type="button" onClick={() => setGuestsOpen(false)} className="btn-primary">Done</button>
                 </div>
               ) : null}

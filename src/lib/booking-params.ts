@@ -33,7 +33,7 @@ export function parseStay(sp: SearchParams): Stay {
     checkIn,
     checkOut,
     adults: int(one(sp.adults), 2, 1, 10),
-    children: int(one(sp.children), 0, 0, 3),
+    children: int(one(sp.children), 0, 0, 6),
   };
 }
 

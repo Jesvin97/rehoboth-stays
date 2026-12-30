@@ -41,8 +41,8 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
   const [childrenWanted, setChildren] = useState(initial.children);
   const also = initial.also;
   const rooms = room.slug === "whole-home" ? 3 : also ? 2 : 1;
-  const adults = Math.min(adultsWanted, 6); // three rooms in the house: two adults and a child each
-  const children = Math.min(childrenWanted, 3);
+  const adults = Math.min(adultsWanted, 6); // three rooms in the house: two adults and two children each
+  const children = Math.min(childrenWanted, 6);
   const [step, setStep] = useState(0);
   const [coupon, setCoupon] = useState<string | null>(null);
 
@@ -338,9 +338,9 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                 </label>
               </div>
               <Stepper label="Rooms" value={rooms} min={1} max={3} onChange={pickRooms} />
-              <Stepper label="Adults" hint="10+ years" value={adults} min={1} max={6} onChange={setAdults} />
-              <Stepper label="Children" hint="Under 10" value={children} min={0} max={3} onChange={setChildren} />
-              <p className="text-[13px] text-muted">Each room takes 2 adults and 1 child.</p>
+              <Stepper label="Adults" hint="12+ years" value={adults} min={1} max={6} onChange={setAdults} />
+              <Stepper label="Children" hint="Under 12" value={children} min={0} max={6} onChange={setChildren} />
+              <p className="text-[13px] text-muted">Each room takes 2 adults and 2 children under 12.</p>
                 <details>
                   <summary className="cursor-pointer font-semibold">Add a request or GST invoice (optional)</summary>
                   <div className="mt-3 flex flex-col gap-3">

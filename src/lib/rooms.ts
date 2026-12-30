@@ -26,14 +26,14 @@ const roomShared = {
   bedrooms: 1,
   tagline: "A quiet, comfortable room for a couple or a small family.",
   description:
-    "A comfortable room at Ambattu Rehoboth Stays in Munnar, for up to two adults and one child under 10. The house is quiet, with garden around it, and we keep quiet hours from 9 pm to 5 am. Breakfast is available, ask your host. Please email each guest's ID before you arrive.",
+    "A comfortable room at Ambattu Rehoboth Stays in Munnar, for up to two adults and two children under 12. The house is quiet, with garden around it, and we keep quiet hours from 9 pm to 5 am. Breakfast is available, ask your host. Please email each guest's ID before you arrive.",
   baseOccupancy: 2,
   maxAdults: 2, // a third adult is at the owner's discretion, so it is not bookable online
-  maxChildren: 1, // child under 10
+  maxChildren: 2, // children under 12
   sizeSqft: "",
   bed: "",
   view: "",
-  chips: ["2 adults + 1 child (under 10)", "Breakfast available", "Quiet hours 9 pm to 5 am"],
+  chips: ["2 adults + 2 children (under 12)", "Breakfast available", "Quiet hours 9 pm to 5 am"],
   tags: ["couples", "families"] as Room["tags"],
   demoRate: 2500,
 };
@@ -84,7 +84,7 @@ export const rooms: Room[] = [
     description: "Take all three rooms together for a family or group, with the verandah and courtyard to yourselves. The price is the three room rates combined. Breakfast is available; quiet hours from 9 pm to 5 am.",
     baseOccupancy: 6,
     maxAdults: 6,
-    maxChildren: 3,
+    maxChildren: 6,
     sizeSqft: "",
     bed: "All three rooms",
     view: "",
@@ -108,7 +108,7 @@ export function getRoom(slug: string | null | undefined) {
 
 /** The identical rooms a guest can take one or two of; all three is the "whole-home" entry. */
 export const SINGLE_ROOMS = ["room-1", "room-2", "room-3"];
-/** How many rooms a party needs: two adults and one child to a room. */
-export const roomsNeeded = (adults: number, children: number) => Math.max(1, Math.ceil(adults / 2), children);
+/** How many rooms a party needs: two adults and two children to a room. */
+export const roomsNeeded = (adults: number, children: number) => Math.max(1, Math.ceil(adults / 2), Math.ceil(children / 2));
 /** A valid second room for a two-room booking. */
 export const isSecondRoom = (first: string, also: string) => also !== first && SINGLE_ROOMS.includes(first) && SINGLE_ROOMS.includes(also);

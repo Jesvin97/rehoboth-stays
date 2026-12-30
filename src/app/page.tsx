@@ -21,7 +21,7 @@ const gallery = ["house-front-gate", "verandah-seating", "garden-fountain", "cou
 
 const facilities = [
   { title: "The home", items: amenities.filter((a) => a !== "Breakfast available") },
-  { title: "Rooms", items: ["3 private rooms", "Private bathroom", "Hot water", "Warm blankets", "2 adults and 1 child per room"] },
+  { title: "Rooms", items: ["3 private rooms", "Private bathroom", "Hot water", "Warm blankets", "2 adults and 2 children per room"] },
   { title: "Food", items: ["Breakfast available", "Outside food allowed"] },
   { title: "Around", items: ["Tea museum visits", "Jeep safaris", "Nature trails", "We speak English, Hindi and Tamil"] },
 ];
