@@ -11,7 +11,7 @@ export const heroSlides: { label: string; caption: string; tone: string; src?: s
 export const faqs = [
   { q: "How do we reach the homestay?", a: "We are near St Michael's Syro-Malabar Church, Nullatanni, Munnar. Use the Get directions link on the confirmation page, or call us on +91 83040 85273 and we will guide you." },
   { q: "Are meals included?", a: "Breakfast is available: ask your host about it. The room price covers your stay, and lunch and dinner are not served." },
-  { q: "How many people can stay, and are children allowed?", a: "Each room takes two adults and two children under 11, and no more. Pets are not allowed." },
+  { q: "How many people can stay, and are children allowed?", a: "Each room takes two adults and two children aged 11 or under, and no more. Pets are not allowed." },
   {
     q: "What is the cancellation policy?",
     a: `You can cancel online until your check-in day. The refund depends on how many days before check-in you cancel (see Terms & Conditions for the current amounts), and the payment gateway fee is deducted from any refund. Refunds go back through Cashfree to the original payment method in 10 days.`,
@@ -50,7 +50,8 @@ export const termsFor = (property?: { checkIn: string; checkOut: string }) => ({
     "The full amount is paid online when you book; nothing is due at check-in",
     "Room rates may change with availability and season",
     "Guests must be 18 or older. Anyone under 18 without a parent needs a written consent letter from a parent",
-    "Each room takes two adults and two children under 11, and no more",
+    "Each room takes two adults and two children aged 11 or under, and no more",
+    "Anyone aged 12 or older counts as an adult. If a guest listed as a child is found to be 12 or older, we will charge for an additional room",
     "Images are for representation only; the actual room may differ in colour or layout",
   ],
   checkIn: [

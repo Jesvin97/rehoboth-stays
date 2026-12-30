@@ -338,9 +338,9 @@ export function Checkout({ room, initial }: { room: Room; initial: BookingSelect
                 </label>
               </div>
               <Stepper label="Rooms" value={rooms} min={1} max={3} onChange={pickRooms} />
-              <Stepper label="Adults" hint="11+ years" value={adults} min={1} max={6} onChange={setAdults} />
-              <Stepper label="Children" hint="Under 11" value={children} min={0} max={6} onChange={setChildren} />
-              <p className="text-[13px] text-muted">Each room takes 2 adults and 2 children under 11.</p>
+              <Stepper label="Adults" hint="12+ years" value={adults} min={1} max={6} onChange={setAdults} />
+              <Stepper label="Children" hint="11 or under" value={children} min={0} max={6} onChange={setChildren} />
+              <p className="text-[13px] text-muted">Each room takes 2 adults and 2 children aged 11 or under.</p>
                 <details>
                   <summary className="cursor-pointer font-semibold">Add a request or GST invoice (optional)</summary>
                   <div className="mt-3 flex flex-col gap-3">

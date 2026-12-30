@@ -50,7 +50,7 @@ export function StaySearch({ initial }: { initial: Stay }) {
       {editingGuests ? (
         <div className="animate-fade-up grid grid-cols-1 gap-4 rounded-xl bg-paper p-4 sm:grid-cols-2">
           <Stepper label="Adults" hint="13+ years" value={s.adults} min={1} max={10} onChange={(v) => apply({ ...s, adults: v })} />
-          <Stepper label="Children" hint="Under 11" value={s.children} min={0} max={6} onChange={(v) => apply({ ...s, children: v })} />
+          <Stepper label="Children" hint="11 or under" value={s.children} min={0} max={6} onChange={(v) => apply({ ...s, children: v })} />
         </div>
       ) : null}
       <p className="rounded-xl bg-accent-tint px-4 py-3 text-[15px]" aria-live="polite">
